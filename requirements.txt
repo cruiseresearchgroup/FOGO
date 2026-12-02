@@ -1,0 +1,15 @@
+# Vision experiments (imbalanced_learning/, continual_learning/) and GPT-2 pretraining (gpt2_pretraining/).
+# Tested with Python 3.10. The LLaVA experiments use their own environment
+# (continual_finetuning_llava/env.yaml, pip install -e continual_finetuning_llava).
+numpy==1.26.4
+torch==2.9.1
+torchvision
+einops
+tqdm
+requests
+wandb
+torchinfo
+# GPT-2 pretraining only (datasets < 3: OpenWebText is loaded with its Hub loading script)
+tiktoken
+datasets>=2.16,<3
+transformers

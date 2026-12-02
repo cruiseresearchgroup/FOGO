@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="FOGO: Forgetting-aware Orthogonalization Optimizer (NeurIPS 2026)">
+  <meta name="keywords" content="FOGO, optimizer, forgetting, continual learning, Muon, orthogonalization, random projection, NeurIPS 2026">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOGO: Forgetting-aware Orthogonalization Optimizer</title>
+
+  <!-- Open Graph / Twitter cards -->
+  <meta property="og:title" content="FOGO: Forgetting-aware Orthogonalization Optimizer">
+  <meta property="og:description" content="An optimizer that reduces forgetting in standard and continual training. NeurIPS 2026.">
+  <meta property="og:image" content="https://cruiseresearchgroup.github.io/FOGO/static/images/thumbnail.png">
+  <meta property="og:url" content="https://cruiseresearchgroup.github.io/FOGO/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://cruiseresearchgroup.github.io/FOGO/static/images/thumbnail.png">
+
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+  <style>
+    :root { --fogo-blue: #1f3fa8; --fogo-blue-2: #3f61c4; --fogo-yellow: #ffdc00; --fogo-coral: #ff635d; --gpm: #9aa3ad; }
+    .grad-text {
+      font-weight: 700;
+      background: linear-gradient(90deg, #1f3fa8, #8a68c8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .fig { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .fig-plain { max-width: 100%; height: auto; }
+    .fig-caption { font-size: 0.95rem; color: #555; max-width: 900px; margin: 0.75rem auto 0; }
+    .res-table { margin: 0 auto; font-size: 0.95rem; }
+    .res-table th { text-align: center !important; vertical-align: middle !important; background: #f7f9fc; }
+    .res-table td { text-align: center; vertical-align: middle; }
+    .res-table td.method { text-align: left; white-space: nowrap; }
+    .res-table .venue { color: #888; font-size: 0.8em; font-family: sans-serif; }
+    .res-table .acc { color: #007b43; }
+    .res-table .fog { color: #823c91; }
+    .res-table td.best { background: #fff7ad; color: #8b6c00; font-weight: 700; }
+    .res-table td.runner { background: #d8e7ff; color: #004c99; text-decoration: underline; }
+    .res-table tr.ours td { font-weight: 600; }
+    .res-table tr.group td { background: #f3f4f6; font-weight: 600; text-align: left; color: #444; }
+    .table-wrap { overflow-x: auto; }
+    .tabs.is-toggle li.is-active a { background-color: var(--fogo-blue); border-color: var(--fogo-blue); }
+    .highlight-box { background: #f9f9f9; border-radius: 12px; padding: 2rem; max-width: 1000px; margin: 0 auto; }
+    .stat-tile { border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 1.25rem; text-align: center; height: 100%; border-top: 4px solid var(--fogo-yellow); }
+    .stat-tile .num { font-size: 2rem; font-weight: 700; }
+    .stat-tile .lbl { color: #666; font-size: 0.9rem; }
+    /* demo */
+    .demo-card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 1.5rem; }
+    .demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 0.75rem; }
+    .demo-controls label { font-weight: 600; }
+    .demo-controls input[type=range] { width: 260px; accent-color: var(--fogo-blue); }
+    .legend-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+    .readout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 0.75rem; }
+    @media (max-width: 1023px) { .readout { grid-template-columns: repeat(2, 1fr); } }
+    .readout div { background: #f7f9fc; border-radius: 10px; padding: 10px 12px; text-align: center; }
+    .readout .k { color: #666; font-size: 0.85rem; }
+    .readout .v { font-size: 1.05rem; font-weight: 700; }
+    .readout .v .f { color: var(--fogo-blue); } .readout .v .g { color: #6b7480; }
+    #taskil-chart { width: 100%; height: auto; display: block; }
+    .vqa-img { width: 100%; border-radius: 10px; display: block; background: #eee; }
+    .pred-panel { border: 2px dashed #bbb; border-radius: 12px; padding: 14px; text-align: center; min-height: 130px; color: #999; }
+    .pred-panel h4 { margin: 0 0 6px; font-size: 1.05rem; color: #333; }
+    .pred-panel .ans { font-size: 1.25rem; font-weight: 700; margin: 6px 0; color: #222; }
+    .pred-panel .verdict { font-weight: 700; }
+    .pred-panel.ok { border: 2px solid #2e7d32; color: #2e7d32; }
+    .pred-panel.bad { border: 2px solid #c62828; color: #c62828; }
+    .skill-chip { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #eef2ff; color: var(--fogo-blue); font-weight: 600; font-size: 0.9rem; }
+    .mini-note { font-size: 0.85rem; color: #777; }
+    pre code { font-size: 0.85rem; }
+    .footer .columns { margin-left: 0; margin-right: 0; }
+    @media (max-width: 768px) {
+      .publication-title { font-size: 2.1rem !important; }
+      .readout { grid-template-columns: 1fr; }
+      .demo-controls input[type=range] { width: 100%; }
+    }
+      /* wide display equations scroll inside their block instead of widening the page */
+    mjx-container[display="true"] { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 2px 0; }
+    /* wide multi-panel figures may use more than the text column on large screens */
+    .fig-wide { width: min(1150px, 92vw); max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="./">
+        <span class="icon"><i class="fas fa-home"></i></span>
+      </a>
+      <a class="navbar-item" href="#demo">Demo</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#code">Code</a>
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">More Research</a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://cruiseresearchgroup.github.io/DynaTokens/">DynaTokens (EMNLP'26)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ Hero ═══════════════════════════ -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            <span class="grad-text">FOGO</span>: Forgetting-aware Orthogonalization Optimizer
+          </h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://www.linkedin.com/in/nktoan99/">Toan Nguyen</a><sup>1,2</sup>,</span>
+            <span class="author-block">Yang Liu<sup>1</sup>,</span>
+            <span class="author-block">Trung Le<sup>3</sup>,</span>
+            <span class="author-block">Celso De Melo<sup>4</sup>,</span>
+            <span class="author-block"><a href="https://www.unsw.edu.au/staff/flora-salim">Flora D. Salim</a><sup>1,2</sup></span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>UNSW Sydney, Australia</span>&nbsp;&nbsp;
+            <span class="author-block"><sup>2</sup>DataCruiser, Australia</span>&nbsp;&nbsp;
+            <span class="author-block"><sup>3</sup>Monash University, Australia</span><br>
+            <span class="author-block"><sup>4</sup>DEVCOM Army Research Laboratory, USA</span>
+          </div>
+
+          <div class="is-size-5 publication-authors mt-4">
+            <span class="author-block" style="background-color: #fffbe0; padding: 0.5em 1em; border-radius: 8px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+              <span class="icon has-text-warning mr-1"><i class="fas fa-star"></i></span>
+              <a href="https://neurips.cc/virtual/2026/poster/152816" class="has-text-weight-semibold" style="color: #1f3fa8;">NeurIPS 2026</a>
+            </span>
+          </div>
+
+          <!-- TODO: fill in once the programme is out
+          <div class="is-size-5 has-text-centered mt-4">
+            Poster <strong>#TBD</strong> · Session <strong>TBD</strong>
+          </div>
+          -->
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2606.10406" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2606.10406" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/cruiseresearchgroup/FOGO" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#demo" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-play"></i></span><span>Demo</span>
+                </a>
+              </span>
+              <!-- TODO: Poster / Slides / Video (put the PDFs in static/pdfs/)
+              <span class="link-block">
+                <a href="./static/pdfs/FOGO_NeurIPS2026_poster.pdf" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="far fa-images"></i></span><span>Poster</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="./static/pdfs/FOGO_NeurIPS2026_slides.pdf" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-chalkboard"></i></span><span>Slides</span>
+                </a>
+              </span>
+              -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ Teaser + overview ═══════════════════════════ -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="content mt-4" style="max-width: 1500px; margin: 0 auto;">
+      <div style="border-radius: 12px; overflow: hidden; margin-bottom: 0.5rem; background: #fff;">
+        <img src="./static/images/overview.png" alt="Update flow of Muon and FOGO" style="width: 100%; display: block;">
+      </div>
+      <p class="fig-caption has-text-centered">
+        Update flow of Muon and FOGO. (a) Orthogonalized momentum, shared with Muon; FOGO keeps a slow and a fast stream.
+        (b) Correction in a random projected space, followed by a proximal lift back to the weights. (c) Directional memory: an
+        online codebook, with centroids frozen at task boundaries.
+      </p>
+    </div>
+
+    <div class="box highlight-box mt-5">
+      <div class="content is-size-5">
+        <h2 class="title is-3 has-text-centered" style="color: #1f3fa8;">Overview</h2>
+        <p>
+          Standard training and continual learning have largely been studied as separate problems, with their own benchmarks,
+          methods and metrics. We take a step toward unifying them. In both, forgetting comes from interference between new updates
+          and existing knowledge: in standard training, gradients dominated by frequent data suppress rare but useful directions at
+          every step (short-term forgetting), and when this knowledge is not revisited, the losses accumulate into the long-term
+          forgetting of continual learning.
+        </p>
+        <p>
+          FOGO addresses both regimes with one update rule. It extends Muon's orthogonalized momentum with a compact directional
+          memory, a codebook of update directions kept in a random low-dimensional projection, and uses it to correct conflicting
+          updates at every step and to protect important directions at task boundaries. It stores no data. We evaluate it on
+          class-imbalanced classification, domain-, class- and task-incremental learning, continual fine-tuning of LLaVA-1.5-7B, and
+          GPT-2 pretraining.
+        </p>
+      </div>
+    </div>
+
+    <div class="columns is-centered is-multiline mt-5" style="max-width: 1000px; margin: 0 auto;">
+      <div class="column is-3-desktop is-6-tablet"><div class="stat-tile"><div class="num grad-text">−59%</div><div class="lbl">forgetting compared with Muon, LLaVA-1.5-7B on 10 VQA tasks</div></div></div>
+      <div class="column is-3-desktop is-6-tablet"><div class="stat-tile"><div class="num grad-text">72.05</div><div class="lbl">Task-IL accuracy on CIFAR-100 (GPM: 70.67)</div></div></div>
+      <div class="column is-3-desktop is-6-tablet"><div class="stat-tile"><div class="num grad-text">0.55 MB</div><div class="lbl">memory without replay on PACS, ahead of Adam with a 57.4 MB buffer</div></div></div>
+      <div class="column is-3-desktop is-6-tablet"><div class="stat-tile"><div class="num grad-text">≈ 6 pts</div><div class="lbl">less rare-class forgetting on imbalanced CIFAR-10</div></div></div>
+    </div>
+  </div>
+</section>
+
+<hr style="border: none; height: 1px; background-color: #ccc; opacity: 0.4; margin: 3rem 0;">
+
+<!-- ═══════════════════════════ Live demo ═══════════════════════════ -->
+<section class="section" id="demo">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Demo</h2>
+
+    <div class="tabs is-toggle is-centered is-fullwidth mb-4">
+      <ul>
+        <li class="is-active" id="tab-demo-taskil-btn"><a onclick="showDemoTab('taskil')">Task-IL: FOGO vs GPM</a></li>
+        <li id="tab-demo-vqa-btn"><a onclick="showDemoTab('vqa')">LLaVA after 10 VQA tasks</a></li>
+      </ul>
+    </div>
+
+    <!-- Task-IL explorer -->
+    <div id="tab-demo-taskil" class="demo-tab-content">
+      <p class="content is-size-5 has-text-centered" style="max-width: 950px; margin: 0 auto 1.25rem;">
+        CIFAR-100 in ten tasks, learned in sequence by AlexNet without replay (GPM's protocol). The slider sets how many tasks
+        have been learned. Each bar is the current accuracy on a task; the dark tick is its accuracy right after it was learned.
+        GPM barely forgets but learns each new task less well. FOGO learns them better and forgets a little, which gives the
+        higher average. Data from the
+        <a href="https://github.com/cruiseresearchgroup/FOGO/tree/main/continual_learning/task_il_cifar100/reference_logs">eight runs in the repository</a>.
+      </p>
+      <div class="demo-card">
+        <div class="demo-controls">
+          <label for="taskil-t">After learning task <span id="taskil-t-label">10</span> of 10</label>
+          <input type="range" id="taskil-t" min="1" max="10" value="10" oninput="taskilRender()">
+          <button class="button is-small is-rounded" id="taskil-play" onclick="taskilPlay()" style="background:#1f3fa8;color:#fff;border:none;">▶ Play</button>
+          <div class="select is-small">
+            <select id="taskil-seed" onchange="taskilRender()">
+              <option value="mean">Mean of 4 seeds</option>
+              <option value="0">Seed 0</option><option value="1">Seed 1</option>
+              <option value="2">Seed 2</option><option value="3">Seed 3</option>
+            </select>
+          </div>
+          <span><span class="legend-swatch" style="background:#1f3fa8;"></span>FOGO</span>
+          <span><span class="legend-swatch" style="background:#9aa3ad;"></span>GPM</span>
+        </div>
+        <svg id="taskil-chart" viewBox="0 0 900 330" role="img" aria-label="Accuracy per task for FOGO and GPM"></svg>
+        <div class="readout">
+          <div><div class="k">Average accuracy over tasks seen</div><div class="v" id="ro-ap"></div></div>
+          <div><div class="k">Accuracy right after learning each task</div><div class="v" id="ro-pk"></div></div>
+          <div><div class="k">Average drop since each task was learned</div><div class="v" id="ro-fg"></div></div>
+          <div><div class="k">Memory used by the method</div><div class="v" id="ro-mem"></div></div>
+        </div>
+        <p class="mini-note mt-2 has-text-centered">The y-axis starts at 40%. Memory: FOGO's second-order basis and codebook; GPM's basis.</p>
+      </div>
+    </div>
+
+    <!-- VQA examples -->
+    <div id="tab-demo-vqa" class="demo-tab-content" style="display: none;">
+      <p class="content is-size-5 has-text-centered" style="max-width: 950px; margin: 0 auto 1.25rem;">
+        LLaVA-1.5-7B with LoRA experts, fine-tuned on ten VQA v2 tasks in a row. The model, data and schedule are the same;
+        only the optimizer differs. Pick a question and show the answers after the last task.
+      </p>
+      <div class="demo-card">
+        <div class="columns is-vcentered mb-2">
+          <div class="column is-9">
+            <div class="select is-fullwidth">
+              <select id="vqa-select" onchange="vqaSelect(this.value)"></select>
+            </div>
+          </div>
+          <div class="column is-3 has-text-right">
+            <button class="button is-rounded" onclick="vqaReveal()" style="background:#1f3fa8;color:#fff;border:none;">Show answers</button>
+          </div>
+        </div>
+        <div class="columns is-vcentered">
+          <div class="column is-6">
+            <img id="vqa-img" class="vqa-img" alt="VQA image">
+          </div>
+          <div class="column is-6">
+            <p class="mb-2"><span class="skill-chip" id="vqa-skill"></span></p>
+            <p class="is-size-4 has-text-weight-semibold" id="vqa-question"></p>
+            <div class="columns mt-3">
+              <div class="column is-6"><div class="pred-panel" id="vqa-left"></div></div>
+              <div class="column is-6"><div class="pred-panel" id="vqa-right"></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="mini-note has-text-centered">Examples from Appendix H of the paper. Images from VQA v2 (COCO).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Task-IL accuracy matrices and memory, parsed from the reference logs of the repository
+  // (continual_learning/task_il_cifar100/reference_logs). TASKIL.fogo[seed][t][j] = accuracy on task j after task t.
+  const TASKIL = {"fogo":[[[0.72],[0.663,0.817],[0.62,0.767,0.852],[0.585,0.751,0.824,0.779],[0.56,0.715,0.8,0.744,0.787],[0.573,0.687,0.774,0.733,0.744,0.754],[0.559,0.706,0.766,0.722,0.756,0.731,0.758],[0.545,0.695,0.766,0.7,0.742,0.724,0.726,0.775],[0.568,0.667,0.774,0.699,0.754,0.729,0.729,0.75,0.752],[0.561,0.669,0.77,0.705,0.729,0.725,0.709,0.737,0.713,0.805]],[[0.788],[0.719,0.752],[0.696,0.716,0.74],[0.673,0.684,0.67,0.842],[0.665,0.669,0.691,0.806,0.733],[0.656,0.646,0.682,0.787,0.704,0.755],[0.639,0.65,0.646,0.766,0.679,0.702,0.875],[0.621,0.654,0.641,0.766,0.673,0.689,0.858,0.826],[0.648,0.632,0.638,0.756,0.653,0.679,0.825,0.778,0.798],[0.651,0.629,0.661,0.719,0.645,0.644,0.816,0.761,0.751,0.785]],[[0.856],[0.813,0.833],[0.798,0.762,0.718],[0.785,0.761,0.663,0.785],[0.769,0.722,0.629,0.752,0.83],[0.775,0.727,0.61,0.742,0.81,0.803],[0.758,0.701,0.576,0.714,0.782,0.757,0.807],[0.766,0.704,0.602,0.703,0.781,0.738,0.798,0.814],[0.756,0.699,0.611,0.684,0.784,0.736,0.783,0.8,0.751],[0.765,0.713,0.6,0.693,0.776,0.727,0.766,0.767,0.737,0.788]],[[0.784],[0.716,0.848],[0.69,0.811,0.778],[0.698,0.791,0.755,0.786],[0.697,0.789,0.732,0.767,0.798],[0.674,0.763,0.731,0.733,0.752,0.783],[0.669,0.782,0.731,0.723,0.756,0.755,0.813],[0.683,0.779,0.723,0.728,0.744,0.738,0.779,0.843],[0.681,0.774,0.71,0.715,0.73,0.714,0.781,0.812,0.77],[0.687,0.766,0.702,0.692,0.727,0.682,0.759,0.79,0.73,0.767]]],"gpm":[[[0.698],[0.693,0.751],[0.689,0.741,0.788],[0.687,0.744,0.783,0.662],[0.687,0.747,0.772,0.666,0.714],[0.692,0.745,0.773,0.653,0.708,0.69],[0.696,0.748,0.774,0.66,0.707,0.692,0.68],[0.694,0.747,0.773,0.66,0.712,0.69,0.684,0.695],[0.697,0.745,0.772,0.659,0.718,0.686,0.676,0.686,0.658],[0.695,0.748,0.768,0.664,0.713,0.69,0.677,0.687,0.661,0.722]],[[0.753],[0.737,0.704],[0.718,0.686,0.678],[0.716,0.69,0.677,0.758],[0.72,0.689,0.669,0.756,0.67],[0.725,0.69,0.666,0.755,0.666,0.63],[0.709,0.688,0.657,0.756,0.67,0.629,0.787],[0.716,0.69,0.663,0.761,0.667,0.63,0.789,0.724],[0.721,0.691,0.677,0.762,0.666,0.628,0.781,0.725,0.706],[0.725,0.687,0.678,0.763,0.667,0.628,0.783,0.718,0.714,0.693]],[[0.811],[0.815,0.742],[0.815,0.733,0.608],[0.815,0.74,0.595,0.685],[0.805,0.747,0.596,0.686,0.731],[0.813,0.746,0.599,0.686,0.735,0.734],[0.805,0.748,0.596,0.688,0.737,0.73,0.743],[0.812,0.749,0.592,0.682,0.736,0.725,0.74,0.734],[0.809,0.753,0.584,0.684,0.732,0.733,0.744,0.742,0.66],[0.816,0.752,0.584,0.687,0.735,0.73,0.742,0.737,0.657,0.693]],[[0.705],[0.699,0.801],[0.698,0.793,0.721],[0.706,0.798,0.713,0.689],[0.692,0.788,0.711,0.671,0.677],[0.699,0.781,0.7,0.677,0.683,0.704],[0.704,0.788,0.703,0.675,0.687,0.696,0.727],[0.706,0.782,0.701,0.677,0.687,0.699,0.725,0.746],[0.711,0.785,0.702,0.673,0.696,0.7,0.729,0.748,0.662],[0.7,0.781,0.711,0.664,0.694,0.701,0.725,0.741,0.66,0.677]]],"mem":{"fogo":[[4.22,6.65,9.09,11.52,13.46,13.46,13.46,13.46,13.46,13.46],[4.22,6.65,9.08,11.52,13.46,13.46,13.46,13.46,13.46,13.46],[4.22,6.65,9.09,11.52,13.46,13.46,13.46,13.46,13.46,13.46],[4.22,6.65,9.09,11.52,13.46,13.46,13.46,13.46,13.46,13.46]],"gpm":[[1.69,2.98,4.08,5.31,6.48,7.6,8.92,10.14,11.53,12.95],[1.7,2.97,4.11,5.17,6.37,7.56,8.76,10.03,11.28,12.74],[1.7,2.99,4.2,5.44,6.53,7.73,8.93,10.22,11.58,13.09],[1.74,3.02,4.26,5.43,6.58,7.77,9.02,10.21,11.62,13.12]]}};
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let taskilTimer = null;
+
+  function taskilMatrix(method, seed) {
+    if (seed !== 'mean') return TASKIL[method][parseInt(seed)];
+    const runs = TASKIL[method];
+    return runs[0].map((row, t) => row.map((_, j) => runs.reduce((s, r) => s + r[t][j], 0) / runs.length));
+  }
+  function taskilMem(method, seed, t) {
+    const runs = TASKIL.mem[method];
+    if (seed !== 'mean') return runs[parseInt(seed)][t];
+    return runs.reduce((s, r) => s + r[t], 0) / runs.length;
+  }
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function taskilRender() {
+    const t = parseInt(document.getElementById('taskil-t').value) - 1;
+    const seed = document.getElementById('taskil-seed').value;
+    document.getElementById('taskil-t-label').textContent = t + 1;
+    const F = taskilMatrix('fogo', seed), G = taskilMatrix('gpm', seed);
+    const svg = document.getElementById('taskil-chart');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const L = 56, R = 890, T = 14, B = 290, ymin = 0.4, ymax = 0.9;
+    const y = v => B - (Math.max(v, ymin) - ymin) / (ymax - ymin) * (B - T);
+    for (let v = 0.4; v <= 0.9001; v += 0.1) {
+      svg.appendChild(el('line', {x1: L, x2: R, y1: y(v), y2: y(v), stroke: '#e5e7eb', 'stroke-width': 1}));
+      svg.appendChild(el('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#6b7280'}, Math.round(v * 100) + '%'));
+    }
+    const slot = (R - L) / 10, bw = slot * 0.32;
+    for (let j = 0; j < 10; j++) {
+      const cx = L + slot * (j + 0.5);
+      svg.appendChild(el('text', {x: cx, y: B + 20, 'text-anchor': 'middle', 'font-size': 13, fill: j <= t ? '#111' : '#bbb', 'font-weight': j === t ? 700 : 400}, 'T' + (j + 1)));
+      if (j > t) {
+        svg.appendChild(el('text', {x: cx, y: B - 12, 'text-anchor': 'middle', 'font-size': 11, fill: '#c0c4cc'}, 'not yet'));
+        continue;
+      }
+      [['gpm', G, '#9aa3ad', -1], ['fogo', F, '#1f3fa8', 1]].forEach(([name, M, color, side]) => {
+        const v = M[t][j], peak = M[j][j];
+        const x = cx + (side < 0 ? -bw - 2 : 2);
+        const bar = el('rect', {x: x, y: y(v), width: bw, height: B - y(v), fill: color, rx: 3});
+        bar.appendChild(el('title', {}, (name === 'fogo' ? 'FOGO' : 'GPM') + ', task ' + (j + 1) + ': ' + (v * 100).toFixed(1) + '% now, ' + (peak * 100).toFixed(1) + '% right after learning it'));
+        svg.appendChild(bar);
+        svg.appendChild(el('line', {x1: x - 2, x2: x + bw + 2, y1: y(peak), y2: y(peak), stroke: '#111', 'stroke-width': 2}));
+        if (t - j <= 9) svg.appendChild(el('text', {x: x + bw / 2, y: y(v) - 5, 'text-anchor': 'middle', 'font-size': 10, fill: color === '#1f3fa8' ? '#1f3fa8' : '#6b7480'}, (v * 100).toFixed(0)));
+      });
+    }
+    const avg = (M) => M[t].reduce((s, v) => s + v, 0) / (t + 1);
+    const drop = (M) => t === 0 ? 0 : M[t].slice(0, t).reduce((s, v, j) => s + (M[j][j] - v), 0) / t;
+    const peak = (M) => M.slice(0, t + 1).reduce((s, row, j) => s + row[j], 0) / (t + 1);
+    document.getElementById('ro-pk').innerHTML = '<span class="f">FOGO ' + (peak(F) * 100).toFixed(2) + '</span><br><span class="g">GPM ' + (peak(G) * 100).toFixed(2) + '</span>';
+    document.getElementById('ro-ap').innerHTML = '<span class="f">FOGO ' + (avg(F) * 100).toFixed(2) + '</span><br><span class="g">GPM ' + (avg(G) * 100).toFixed(2) + '</span>';
+    document.getElementById('ro-fg').innerHTML = t === 0 ? '<span class="g">nothing to forget yet</span>' :
+      '<span class="f">FOGO ' + (drop(F) * 100).toFixed(2) + '</span><br><span class="g">GPM ' + (drop(G) * 100).toFixed(2) + '</span>';
+    document.getElementById('ro-mem').innerHTML = '<span class="f">FOGO ' + taskilMem('fogo', seed, t).toFixed(1) + ' MB</span><br><span class="g">GPM ' + taskilMem('gpm', seed, t).toFixed(1) + ' MB</span>';
+  }
+  function taskilPlay() {
+    const s = document.getElementById('taskil-t');
+    if (taskilTimer) { clearInterval(taskilTimer); taskilTimer = null; document.getElementById('taskil-play').textContent = '▶ Play'; return; }
+    s.value = 1; taskilRender(); document.getElementById('taskil-play').textContent = '⏸ Pause';
+    taskilTimer = setInterval(() => {
+      if (parseInt(s.value) >= 10) { clearInterval(taskilTimer); taskilTimer = null; document.getElementById('taskil-play').textContent = '▶ Play'; return; }
+      s.value = parseInt(s.value) + 1; taskilRender();
+    }, 900);
+  }
+
+  // Qualitative VQA examples (paper, Appendix H). LoRA-MoE trained continually with AdamW vs with FOGO.
+  const VQA = [
+    {img: 'pizza',    skill: 'Fine-grained recognition', q: 'What is on the pizza?',               base: 'Greens',         fogo: 'Spinach'},
+    {img: 'market',   skill: 'Scene context',            q: 'What is being sold at the market?',   base: 'Apples',         fogo: 'Fruit'},
+    {img: 'clocks',   skill: 'Counting',                 q: 'How many clocks in the tower?',       base: '1',              fogo: '2'},
+    {img: 'horses',   skill: 'Commonsense reasoning',    q: 'Why are the horses foot white?',      base: 'They are white', fogo: 'Born that way'},
+    {img: 'train',    skill: 'Location',                 q: 'Where is the train?',                 base: 'On tracks',      fogo: 'Station'},
+    {img: 'baseball', skill: 'Causal reasoning',         q: 'Why is it dusty?',                    base: 'Dirt',           fogo: 'Baseball field'},
+  ];
+  let vqaIdx = 0, vqaRevealed = false;
+  function vqaPanel(id, name, ans, ok) {
+    const e = document.getElementById(id);
+    if (!vqaRevealed) { e.className = 'pred-panel'; e.innerHTML = '<h4>' + name + '</h4><p style="font-size:1.6rem;margin:0;">?</p>'; return; }
+    e.className = 'pred-panel ' + (ok ? 'ok' : 'bad');
+    e.innerHTML = '<h4>' + name + '</h4><p class="ans">' + ans + '</p><p class="verdict">' + (ok ? 'correct' : 'wrong') + '</p>';
+  }
+  function vqaRender() {
+    const s = VQA[vqaIdx];
+    document.getElementById('vqa-img').src = './static/demo/vqa/' + s.img + '.jpg';
+    document.getElementById('vqa-skill').textContent = s.skill;
+    document.getElementById('vqa-question').textContent = 'Q: ' + s.q;
+    vqaPanel('vqa-left', 'LoRA-MoE + AdamW', s.base, false);
+    vqaPanel('vqa-right', 'LoRA-MoE + FOGO', s.fogo, true);
+  }
+  function vqaSelect(i) { vqaIdx = parseInt(i); vqaRevealed = false; document.getElementById('vqa-select').value = String(vqaIdx); vqaRender(); }
+  function vqaReveal() { vqaRevealed = true; vqaRender(); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    taskilRender();
+    document.getElementById('vqa-select').innerHTML = VQA.map((s, i) => '<option value="' + i + '">[' + s.skill + '] ' + s.q + '</option>').join('');
+    vqaSelect(0);
+  });
+</script>
+
+<!-- ═══════════════════════════ Motivation / Method / Theory ═══════════════════════════ -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="tabs is-toggle is-fullwidth is-centered mb-5">
+      <ul>
+        <li class="is-active" id="tab-motivation-btn"><a onclick="showTab('motivation')">Motivation</a></li>
+        <li id="tab-method-btn"><a onclick="showTab('method')">Method</a></li>
+        <li id="tab-theory-btn"><a onclick="showTab('theory')">Theory</a></li>
+      </ul>
+    </div>
+
+    <!-- Motivation -->
+    <div id="tab-motivation" class="tab-content">
+      <h2 class="title is-3 has-text-centered">Short-term forgetting in standard training</h2>
+      <div class="has-text-centered mb-4">
+        <img src="./static/images/short_term_forgetting.png" alt="Short-term forgetting on class-imbalanced CIFAR-10" class="fig fig-wide">
+        <p class="fig-caption">Class-imbalanced CIFAR-10, ResNet-18, five rare classes at 10% of their data. (a) The gradients of the
+          frequent and rare groups keep a negative cosine similarity throughout training. (b) The combined update first aligns with the
+          frequent group, until the frequent-class loss saturates (around step 200). (c) Meanwhile, each step raises the rare-group loss
+          on a held-out probe by up to 0.10.</p>
+      </div>
+      <div class="content is-size-5 has-text-justified" style="max-width: 1000px; margin: 0 auto;">
+        <p>
+          In balanced training, random batching revisits every class within a few steps, so the loss increase caused by a single
+          update is undone almost immediately and is hard to observe. This is why short-term forgetting has been overlooked. Under
+          class imbalance, rare data return less often and the damage persists. In a sequence of tasks, data from earlier tasks do not
+          return at all, and the same mechanism accumulates into long-term forgetting (Corollary 3).
+        </p>
+        <p>
+          Orthogonalization-based optimizers such as Muon flatten the singular spectrum of the momentum, so that a few high-energy
+          modes cannot dominate the update. They leave its singular subspaces unchanged, however: a direction that has decayed out of
+          the momentum cannot be recovered, and weak noise modes are amplified together with weak useful ones (Proposition 6).
+          Protecting past directions therefore requires a state outside the momentum. Continual-learning methods keep such a state as
+          stored samples (GEM), gradient directions (OGD) or representation bases (GPM), but these memories are tied to task
+          boundaries, and storing raw gradients is infeasible at the scale of modern models.
+        </p>
+        <p>
+          FOGO keeps this state in a random low-dimensional space, where a Rademacher projection preserves the angles between update
+          rows with high probability (Johnson–Lindenstrauss). A codebook in this space identifies useful directions without labels: a
+          direction that recurs coherently across steps forms a stable centroid even when it is weak in every batch, while isolated
+          noise averages out.
+        </p>
+      </div>
+      <div class="has-text-centered mt-4">
+        <img src="./static/images/projection_fidelity.png" alt="Gradient geometry before and after random projection" class="fig" style="max-width: 95%;">
+        <p class="fig-caption">Random projection of gradient rows (class-imbalanced CIFAR-10, \( d = 128 \)). Pairwise cosines keep a Pearson
+          correlation above 0.9 with their original values and keep their sign about 89% of the time (50% at random), with nearly
+          identical fidelity for frequent and rare classes.</p>
+      </div>
+    </div>
+
+    <!-- Method -->
+    <div id="tab-method" class="tab-content" style="display: none;">
+      <h2 class="title is-3 has-text-centered">Method</h2>
+      <div class="content is-size-5 has-text-justified" style="max-width: 1000px; margin: 0 auto;">
+        <p>FOGO extends an orthogonalized optimizer with a directional memory. For each weight matrix, one step has four parts: two
+          orthogonalized momentum streams, an online codebook in a projected space, short- and long-term corrections against this
+          codebook, and a proximal lift back to parameter space (overview figure at the top of the page).</p>
+
+        <h4>1. Slow–fast orthogonalized streams</h4>
+        <p>FOGO maintains a slow momentum for persistent trends and a fast momentum for recent changes. Given the gradient
+          \( G_t \in \mathbb{R}^{m \times n} \),</p>
+        \[
+          B^{(s)}_t = \mu_s B^{(s)}_{t-1} + G_t, \qquad B^{(f)}_t = \mu_f B^{(f)}_{t-1} + G_t, \qquad \mu_s > \mu_f .
+        \]
+        <p>Both are orthogonalized with Newton–Schulz iterations and projected row-wise to \( d \ll n \) dimensions,</p>
+        \[
+          O^{(\cdot)}_t = \mathrm{NewtonSchulz}\bigl(B^{(\cdot)}_t; K_{(\cdot)}\bigr), \qquad P^{(\cdot)}_t = O^{(\cdot)}_t\, \Pi \in \mathbb{R}^{m \times d},
+        \]
+        <p>where \( \Pi \in \mathbb{R}^{n \times d} \) is a fixed Rademacher matrix with i.i.d. entries \( \pm 1/\sqrt{d} \). For each row
+          \( i \), the projected slow and fast directions are fused by spherical interpolation, and the slow stream sets the scale:</p>
+        \[
+          z'_{t,i} = \mathrm{Slerp}\bigl(P^{(s)}_{t,i}, P^{(f)}_{t,i}; \xi\bigr), \qquad z_{t,i} = \|P^{(s)}_{t,i}\|_2\, z'_{t,i},
+        \]
+        <p>where \( \xi \) controls the interpolation strength.</p>
+
+        <h4>2. Online directional memory</h4>
+        <p>FOGO maintains a spherical codebook of \( C \) centroids \( c_{t,1}, \dots, c_{t,C} \in \mathbb{R}^d \) that summarizes
+          recurring update directions. Each fused row is normalized, \( q_{t,i} = z_{t,i} / \|z_{t,i}\|_2 \), and assigned to its nearest
+          centroid under cosine similarity,</p>
+        \[
+          a_{t,i} = \arg\max_{j \in \{1,\dots,C\}} \langle q_{t,i}, \bar c_{t-1,j} \rangle .
+        \]
+        <p>The assignments are accumulated into exponential-moving-average statistics that update the centroids after each step, and the
+          centroids are renormalized onto the unit sphere. Decorrelation against nearby centroids and periodic re-seeding of inactive
+          centroids prevent the codebook from collapsing.</p>
+
+        <h4>3. Short-term angular-band filtering</h4>
+        <p>Short-term forgetting arises not only from updates that oppose stored directions but also from repeatedly reinforcing the
+          same dominant direction. FOGO therefore treats a band of near-orthogonal angles around each centroid as safe and corrects
+          only the components outside it. With threshold \( \epsilon_{st} \), the centroids are split into an over-aligned and a
+          conflicting set,</p>
+        \[
+          \mathcal{H}_{t,i} = \{ j : \langle q_{t,i}, \bar c_{t-1,j} \rangle > \epsilon_{st} \}, \qquad
+          \mathcal{C}_{t,i} = \{ j : \langle q_{t,i}, \bar c_{t-1,j} \rangle &lt; -\epsilon_{st} \},
+        \]
+        <p>and the corresponding components are subtracted:</p>
+        \[
+          z^{hi}_{t,i} = \sum_{j \in \mathcal{H}_{t,i}} \alpha^{+}_{t,ij} \langle z_{t,i}, \bar c_{t-1,j} \rangle\, \bar c_{t-1,j}, \qquad
+          z^{conf}_{t,i} = \sum_{j \in \mathcal{C}_{t,i}} \alpha^{-}_{t,ij} \langle z_{t,i}, \bar c_{t-1,j} \rangle\, \bar c_{t-1,j},
+        \]
+        \[
+          \tilde z_{t,i} = z_{t,i} - \gamma_{hi}\, z^{hi}_{t,i} - \gamma_{st,t}\, z^{conf}_{t,i},
+        \]
+        <p>where \( \alpha^{\pm} \) are softmax weights within each set. The conflicting component is removed with a coefficient
+          \( \gamma_{st,t} \) that adapts to the update energy outside the safe band. The over-aligned component is only mildly deflated
+          with a small coefficient \( \gamma_{hi} \), which keeps the update from collapsing onto dominant directions.</p>
+
+        <h4>4. Long-term near-orthogonal protection</h4>
+        <p>After task \( \mathcal{T}_\tau \), FOGO freezes its most important centroids \( \bar c_{\tau,k} \) with importance weights
+          \( \nu_{\tau,k} \) as a long-term memory of directions that the task depends on. In later tasks, protection is activated for
+          every frozen centroid that is not sufficiently orthogonal to the filtered update
+          \( \tilde q_{t,i} = \tilde z_{t,i} / \|\tilde z_{t,i}\|_2 \), and the importance-weighted component along these centroids is
+          removed:</p>
+        \[
+          \mathcal{B}_{t,i} = \{ (\tau,k) : |\langle \tilde q_{t,i}, \bar c_{\tau,k} \rangle| > \epsilon_{lt} \}, \qquad
+          \bar z_{t,i} = \tilde z_{t,i} - \gamma_{lt} \sum_{(\tau,k) \in \mathcal{B}_{t,i}} \nu_{\tau,k}\, \langle \tilde z_{t,i}, \bar c_{\tau,k} \rangle\, \bar c_{\tau,k} .
+        \]
+        <p>Since \( \epsilon_{lt} &lt; \epsilon_{st} \), the long-term constraint is stricter than the short-term one. It acts as an
+          importance-weighted orthogonality constraint: directions that earlier tasks depend on are suppressed, and the remaining
+          subspace stays free for adaptation.</p>
+
+        <h4>5. Second-order memory for replay-free task sequences</h4>
+        <p>Frozen centroids summarize the update stream at first order. This suffices when later data re-excite past directions, as
+          with replay, pretrained backbones or class imbalance. In replay-free task sequences nothing pulls a drifting direction back
+          (Corollary 3), so FOGO reads the same stream at second order and without projection (\( d = n \)). Each layer keeps a decayed
+          covariance of its filtered update rows,</p>
+        \[
+          \Psi_t = \rho\, \Psi_{t-1} + \tilde Z_t^{\top} \tilde Z_t \in \mathbb{R}^{n \times n},
+        \]
+        <p>and at each task boundary appends its leading eigenvectors, orthogonalized against the current basis \( Q \), up to a per-task
+          quota and a total of \( \lfloor n/2 \rfloor \) directions per layer. Protection then uses \( \Omega = QQ^{\top} \) with
+          \( \gamma_{lt} = 1 \), and it is re-applied after lifting, so that the final update is exactly orthogonal to
+          \( \mathrm{span}(Q) \).</p>
+
+        <h4>6. Proximal lift and parameter update</h4>
+        <p>The corrections are computed in the projected space, and \( \Pi \) is not invertible. FOGO therefore lifts the correction
+          relative to the slow stream, \( \Delta z_{t,i} = \bar z_{t,i} - P^{(s)}_{t,i} \), back to \( \mathbb{R}^n \) as the smallest
+          change consistent with it:</p>
+        \[
+          \delta^{prox}_{t,i} = \arg\min_{\delta \in \mathbb{R}^n} \; \tfrac12 \|\delta\|_2^2 + \lambda \|\Pi^{\top}\delta - \Delta z_{t,i}\|_2^2 .
+        \]
+        <p>With \( M = \Pi^{\top}\Pi \in \mathbb{R}^{d \times d} \), the solution is closed-form:</p>
+        \[
+          \delta^{prox}_{t,i} = \Pi\, (I + 2\lambda M)^{-1} (2\lambda\, \Delta z_{t,i}), \qquad \hat O_{t,i} = O^{(s)}_{t,i} + \delta^{prox}_{t,i} .
+        \]
+        <p>The parameters are updated with decoupled weight decay and a norm-matched step size, following AdaMuon:</p>
+        \[
+          \theta_t = (1 - \eta\, \mathrm{wd})\, \theta_{t-1} - \eta\, \gamma_t\, \hat O_t, \qquad
+          \gamma_t = \sigma \frac{\sqrt{mn}}{\|\hat O_t\|_F + \varepsilon} .
+        \]
+        <p>No centroid is frozen before the first task boundary, so in standard training only the short-term filter acts on the update.</p>
+      </div>
+    </div>
+
+    <!-- Theory -->
+    <div id="tab-theory" class="tab-content" style="display: none;">
+      <h2 class="title is-3 has-text-centered">Theory</h2>
+      <div class="content is-size-5 has-text-justified" style="max-width: 1000px; margin: 0 auto;">
+        <p>The analysis explains how forgetting arises from the momentum state, why orthogonalization alone does not prevent it, and what
+          the directional memory guarantees. Proofs are in Appendix C of the paper.</p>
+
+        <h4>Theorem 1 (Suppression of off-subspace directions)</h4>
+        <p>Let \( \mathcal{P}^{(r)}_t \) be the two-sided projection onto the top-\( r \) singular subspace of the momentum \( B_t \), and
+          define the off-subspace mass \( R_t = \|\mathcal{P}^{(r)\perp}_t(B_t)\|_F \) and the newly injected off-subspace energy
+          \( \varepsilon_t = \|\mathcal{P}^{(r)\perp}_t(G_t)\|_F \). For \( B_t = \mu B_{t-1} + G_t \), if the dominant subspace drifts
+          slowly, \( \|\mathcal{P}^{(r)}_t - \mathcal{P}^{(r)}_{t-1}\| \le \delta_t \), then</p>
+        \[ R_t \le \mu R_{t-1} + \mu\, \delta_t\, \|B_{t-1}\|_F + \varepsilon_t . \]
+        <p>Off-subspace mass grows only through subspace drift and new off-subspace energy. When both are small, it contracts while the
+          dominant directions accumulate.</p>
+
+        <h4>Corollary 2 (One-step degradation)</h4>
+        <p>Let \( \mathcal{L}_S \) be the \( \beta \)-smooth loss of a data subset \( S \), such as a rare group or a previous task. The
+          update \( \theta_{t+1} = \theta_t - \eta u_t \) strictly increases \( \mathcal{L}_S \) whenever</p>
+        \[ \langle \nabla \mathcal{L}_S(\theta_t), u_t \rangle &lt; -\tfrac{\beta\eta}{2}\, \|u_t\|_2^2 . \]
+        <p>Mini-batch noise is not needed. For exact full-batch descent on a dominant and a rare group with proportions \( p_D, p_R \) and
+          gradients \( g_D, g_R \), the rare-group loss increases for all sufficiently small \( \eta \) whenever
+          \( \langle g_R, g_D \rangle &lt; -\tfrac{p_R}{p_D}\|g_R\|_2^2 \). Since \( p_R / p_D \) is small, a mild conflict suffices.</p>
+
+        <h4>Corollary 3 (Persistence)</h4>
+        <p>Fix a unit direction \( H \), let \( b_t = \langle B_t, H \rangle_F \) be its coefficient in the momentum, and assume
+          that for all \( t > t_0 \)</p>
+        \[ \kappa_- \le \mathbb{E}[\langle G_t, H \rangle_F \mid \mathcal{F}_{t-1}] \le \kappa_+ . \]
+        <p>Then, for all \( t \ge t_0 \),</p>
+        \[ \mu^{t-t_0} b_{t_0} + \kappa_- \frac{1-\mu^{t-t_0}}{1-\mu} \;\le\; \mathbb{E}[b_t \mid \mathcal{F}_{t_0}] \;\le\; \mu^{t-t_0} b_{t_0} + \kappa_+ \frac{1-\mu^{t-t_0}}{1-\mu} . \]
+        <p>If later batches revisit \( S \) (\( \kappa_- > 0 \)), the coefficient of a direction useful for \( S \) is held above
+          \( \kappa_-/(1-\mu) \), a level that scales with how often \( S \) appears, and the damage of Corollary 2 is repaired. Under a
+          task shift nothing re-injects mass along \( H \) (\( \kappa_+ \le 0 \)), and the coefficient decays geometrically. This is
+          long-term forgetting.</p>
+
+        <h4>Proposition 6 (Orthogonalization keeps the singular subspaces)</h4>
+        <p>For \( B_t = U_t \Sigma_t V_t^{\top} \), the orthogonalized update \( U_t V_t^{\top} \) has the same singular vectors as
+          \( B_t \), with all nonzero singular values equal to one. Orthogonalization therefore equalizes the modes present in
+          \( B_t \), but it cannot recover a direction that has left \( B_t \), since the Newton–Schulz polynomial maps 0 to 0. Protecting
+          past directions requires a state outside the momentum, which is the role of the directional memory.</p>
+
+        <h4>Theorem 4 (Memory protection preserves learned directions)</h4>
+        <p>Let \( \Omega = \sum_a \nu_a c_a c_a^{\top} \) with unit directions \( c_a \) and weights \( \nu_a \ge 0 \), and let the protected
+          update be \( x^+ = (I - \gamma\Omega)\, x \). If \( 0 \le \gamma \le 1/\lambda_{\max}(\Omega) \), then</p>
+        \[ \|\Omega^{1/2} x^+\|_2 \le \|\Omega^{1/2} x\|_2, \qquad (I - \gamma\Omega)\, v = v \ \text{ for all } v \in \mathrm{Null}(\Omega) . \]
+        <p>Protection reduces the update energy along stored directions and leaves every direction outside their span unchanged, so the
+          null space of \( \Omega \) remains free for learning the current task. The proof uses only that \( \Omega \) is positive
+          semidefinite, so the result holds both in the projected space and in \( \mathbb{R}^n \). For the second-order basis,
+          \( \Omega = QQ^{\top} \) has \( \lambda_{\max} = 1 \), and \( \gamma_{lt} = 1 \) removes the protected component exactly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr style="border: none; height: 1px; background-color: #ccc; opacity: 0.4; margin: 3rem 0;">
+
+<!-- ═══════════════════════════ Results ═══════════════════════════ -->
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+    <p class="has-text-centered is-size-6 mb-4" style="color:#666;">
+      <span style="color:#007b43;">AP ↑</span>: average accuracy after the last task &nbsp;·&nbsp;
+      <span style="color:#823c91;">AF / SF ↓</span>: average / summed forgetting &nbsp;·&nbsp;
+      <span style="background:#fff7ad;color:#8b6c00;padding:0 6px;border-radius:4px;font-weight:700;">best</span>
+      <span style="background:#d8e7ff;color:#004c99;padding:0 6px;border-radius:4px;text-decoration:underline;">second best</span>.
+      We ran all baselines ourselves with the same setup.
+    </p>
+
+    <div class="tabs is-toggle is-centered is-fullwidth mb-4">
+      <ul>
+        <li class="is-active" id="tab-res-imb-btn"><a onclick="showResultTab('imb')">Imbalanced</a></li>
+        <li id="tab-res-pacs-btn"><a onclick="showResultTab('pacs')">Domain-IL</a></li>
+        <li id="tab-res-classil-btn"><a onclick="showResultTab('classil')">Class-IL</a></li>
+        <li id="tab-res-taskil-btn"><a onclick="showResultTab('taskil')">Task-IL</a></li>
+        <li id="tab-res-vqa-btn"><a onclick="showResultTab('vqa')">LLaVA VQA</a></li>
+        <li id="tab-res-gpt2-btn"><a onclick="showResultTab('gpt2')">GPT-2</a></li>
+      </ul>
+    </div>
+
+    <!-- Imbalanced -->
+    <div id="tab-res-imb" class="result-tab-content">
+      <h4 class="title is-4">Class-imbalanced CIFAR-10 and CIFAR-100</h4>
+      <p class="content is-size-5">ResNet-18 from scratch, 50 epochs. On CIFAR-10, five classes keep 10% of their training images (ten seeds).</p>
+      <div class="has-text-centered"><img src="./static/images/imbalanced_cifar10.png" alt="Class-imbalanced CIFAR-10" class="fig fig-wide"></div>
+      <p class="fig-caption has-text-centered mb-5">On CIFAR-10, FOGO raises both rare- and frequent-class accuracy by 2 to 3 points over Adam and Muon,
+        and cuts rare-class forgetting by about 6 points.</p>
+      <h5 class="title is-5 has-text-centered">CIFAR-100: classes 50 to 99 keep 10% of their images (five seeds, same settings)</h5>
+      <div class="table-wrap">
+      <table class="table is-bordered is-narrow is-hoverable res-table">
+        <thead><tr><th>Optimizer</th><th class="acc">Overall acc. ↑</th><th class="acc">Rare acc. ↑</th><th class="fog">Rare forgetting ↓</th></tr></thead>
+        <tbody>
+          <tr><td class="method">Muon</td><td>34.94 ± 0.44</td><td>13.81 ± 0.48</td><td>2.57 ± 0.85</td></tr>
+          <tr><td class="method">Adam</td><td class="runner">39.18 ± 0.43</td><td class="runner">19.44 ± 1.34</td><td class="runner">2.43 ± 0.77</td></tr>
+          <tr class="ours"><td class="method"><strong>FOGO</strong> <span class="venue">(ours)</span></td><td class="best">40.60 ± 0.36</td><td class="best">20.03 ± 0.21</td><td class="best">2.32 ± 0.69</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- PACS -->
+    <div id="tab-res-pacs" class="result-tab-content" style="display: none;">
+      <h4 class="title is-4">Domain-incremental learning on PACS</h4>
+      <p class="content is-size-5">ImageNet-pretrained ResNet-18, seven classes over four domains (photo, art painting, cartoon, sketch),
+        three domain orders × two seeds. Time in minutes.</p>
+      <div class="table-wrap">
+      <table class="table is-bordered is-narrow is-hoverable res-table">
+        <thead><tr><th>Method</th><th>Memory</th><th>Mem. (MB) ↓</th><th>Time (m) ↓</th><th class="acc">AP ↑</th><th class="fog">AF ↓</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="6">Replay-free</td></tr>
+          <tr><td class="method">Adam</td><td>none</td><td>&lt; 0.1</td><td>7.49</td><td>83.34 ± 1.65</td><td>15.45 ± 3.85</td></tr>
+          <tr><td class="method">Muon</td><td>none</td><td>&lt; 0.1</td><td>8.15</td><td class="runner">87.81 ± 1.70</td><td class="runner">9.44 ± 3.07</td></tr>
+          <tr><td class="method">CBP <span class="venue">(Nature'24)</span></td><td>none</td><td>&lt; 0.1</td><td>12.10</td><td>82.78 ± 1.96</td><td>15.94 ± 4.18</td></tr>
+          <tr><td class="method">FIRE <span class="venue">(ICLR'26)</span></td><td>none</td><td>&lt; 0.1</td><td>11.14</td><td>75.94 ± 2.34</td><td>20.98 ± 5.54</td></tr>
+          <tr class="ours"><td class="method"><strong>FOGO</strong> <span class="venue">(ours)</span></td><td>centroids</td><td>0.55</td><td>9.84</td><td class="best">87.89 ± 2.94</td><td class="best">6.77 ± 2.31</td></tr>
+          <tr class="group"><td colspan="6">With experience replay (ER)</td></tr>
+          <tr><td class="method">ER + Adam</td><td>buffer</td><td>57.4</td><td>8.21</td><td>87.50 ± 1.06</td><td>9.81 ± 1.62</td></tr>
+          <tr><td class="method">ER + Muon</td><td>buffer</td><td>57.4</td><td>8.88</td><td class="runner">89.20 ± 1.91</td><td class="runner">7.56 ± 0.90</td></tr>
+          <tr><td class="method">ER + CBP</td><td>buffer</td><td>57.4</td><td>13.60</td><td>84.77 ± 4.05</td><td>13.01 ± 5.70</td></tr>
+          <tr><td class="method">ER + FIRE</td><td>buffer</td><td>57.4</td><td>11.52</td><td>82.79 ± 2.31</td><td>13.36 ± 0.97</td></tr>
+          <tr class="ours"><td class="method"><strong>ER + FOGO</strong> <span class="venue">(ours)</span></td><td>buffer + centroids</td><td>58.0</td><td>10.44</td><td class="best">90.24 ± 3.13</td><td class="best">4.21 ± 0.85</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="fig-caption has-text-centered">Without replay, FOGO (0.55 MB) does slightly better than Adam with a 57.4 MB replay buffer
+        (AP 87.89 vs 87.50, AF 6.77 vs 9.81). It also works with EWC (AP 88.81, AF 6.26) and DER++ (AP 92.91, AF 2.60).
+        CBP and FIRE, which aim at plasticity, forget more in this setting.</p>
+    </div>
+
+    <!-- Class-IL -->
+    <div id="tab-res-classil" class="result-tab-content" style="display: none;">
+      <h4 class="title is-4">Class-incremental learning on CIFAR-10</h4>
+      <p class="content is-size-5">ResNet-18 trained from scratch on five tasks of two classes. DER++ is the base continual-learning
+        method (buffer of 200 samples) and only the optimizer changes among Adam, Muon, UPGD and FOGO. Five seeds.</p>
+      <div class="has-text-centered"><img src="./static/images/main_compare_class_IL.png" alt="Class-incremental CIFAR-10: accuracy and forgetting" class="fig" style="max-width: 900px;"></div>
+      <p class="fig-caption has-text-centered">Average accuracy (left) and forgetting (right) during training; shading is one standard
+        deviation. FOGO has the highest accuracy and the lowest forgetting throughout the task sequence. Muon orthogonalizes the update
+        but keeps no memory of task-relevant directions, and UPGD estimates utility from the current task only, which can leave
+        earlier class-specific directions unprotected.</p>
+    </div>
+
+    <!-- Task-IL -->
+    <div id="tab-res-taskil" class="result-tab-content" style="display: none;">
+      <h4 class="title is-4">Task-incremental CIFAR-100, GPM protocol</h4>
+      <p class="content is-size-5">GPM's protocol and official code: AlexNet from scratch, ten tasks of ten classes, task identity at test time,
+        no replay. FOGO uses its second-order memory. Four paired seeds.</p>
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="table-wrap">
+          <table class="table is-bordered is-narrow is-hoverable res-table">
+            <thead><tr><th>Method</th><th>Memory (MB) ↓</th><th class="acc">AP ↑</th></tr></thead>
+            <tbody>
+              <tr><td class="method">GPM <span class="venue">(ICLR'21)</span></td><td>12.9</td><td class="runner">70.67 ± 0.46</td></tr>
+              <tr class="ours"><td class="method"><strong>FOGO</strong> (second-order memory)</td><td>11.7 + 1.8 (codebook)</td><td class="best">72.05 ± 1.33</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+      <p class="fig-caption has-text-centered">FOGO is ahead on all four seeds (FOGO / GPM: 71.23 / 70.25, 70.62 / 70.56, 73.32 / 71.33,
+        73.02 / 70.54). GPM forgets almost nothing (0.4 points) but reaches 71.0% on a new task; FOGO reaches 79.1% and loses 7.9 points
+        over the sequence. The <a href="#demo">demo</a> shows the runs task by task.</p>
+    </div>
+
+    <!-- VQA -->
+    <div id="tab-res-vqa" class="result-tab-content" style="display: none;">
+      <h4 class="title is-4">LLaVA-1.5-7B on ten VQA v2 tasks</h4>
+      <p class="content is-size-5">MoE-LoRA (rank 16, four experts) on the MLP layers, one epoch per task. The task columns give the final
+        accuracy on each task.</p>
+      <div class="table-wrap">
+      <table class="table is-bordered is-narrow is-hoverable res-table" style="font-size: 0.85rem;">
+        <thead><tr><th>Method</th><th>Rec.</th><th>Loc.</th><th>Jud.</th><th>Com.</th><th>Cou.</th><th>Act.</th><th>Col.</th><th>Typ.</th><th>Sub.</th><th>Cau.</th><th class="acc">AP ↑</th><th class="fog">SF ↓</th></tr></thead>
+        <tbody>
+          <tr><td class="method">CL-MoE <span class="venue">(CVPR'25)</span></td><td>55.74</td><td class="best">41.74</td><td>80.39</td><td class="runner">76.77</td><td class="runner">49.47</td><td>75.41</td><td>73.56</td><td>63.17</td><td>61.03</td><td class="best">30.41</td><td>60.77</td><td>17.70</td></tr>
+          <tr><td class="method">LoRA-MoE + AdamW</td><td class="runner">55.88</td><td>41.45</td><td class="runner">80.64</td><td>76.45</td><td>48.90</td><td>75.48</td><td>73.36</td><td>62.68</td><td class="runner">61.97</td><td class="runner">29.95</td><td>60.68</td><td>18.12</td></tr>
+          <tr><td class="method">LoRA-MoE + Muon</td><td class="best">57.72</td><td>41.31</td><td>80.48</td><td class="runner">76.77</td><td>48.88</td><td class="runner">76.04</td><td class="runner">73.73</td><td class="runner">63.25</td><td>61.35</td><td>29.03</td><td class="runner">60.86</td><td class="runner">17.39</td></tr>
+          <tr class="ours"><td class="method"><strong>LoRA-MoE + FOGO</strong> <span class="venue">(ours)</span></td><td class="best">57.72</td><td class="runner">41.60</td><td class="best">82.95</td><td class="best">79.95</td><td class="best">52.91</td><td class="best">77.83</td><td class="best">75.56</td><td class="best">63.91</td><td class="best">62.72</td><td>29.85</td><td class="best">62.50</td><td class="best">7.14</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="fig-caption has-text-centered">FOGO has the best average accuracy and reduces summed forgetting from 17.39 (Muon) and
+        18.12 (AdamW) to 7.14. The <a href="#demo">demo</a> shows six of its answers.</p>
+    </div>
+
+    <!-- GPT-2 -->
+    <div id="tab-res-gpt2" class="result-tab-content" style="display: none;">
+      <h4 class="title is-4">GPT-2 Small pretraining on OpenWebText</h4>
+      <p class="content is-size-5">GPT-2 Small (125M), 100K steps (about 49.2B tokens) on 4 GPUs. Muon and FOGO update the weight matrices
+        and AdamW the rest.</p>
+      <div class="has-text-centered"><img src="./static/images/gpt2_pretraining.png" alt="GPT-2 pretraining" class="fig fig-wide"></div>
+      <p class="fig-caption has-text-centered">Training (left) and validation (right) loss. FOGO converges faster over the first 30K steps;
+        after that the three optimizers end up close.</p>
+    </div>
+  </div>
+</section>
+
+<hr style="border: none; height: 1px; background-color: #ccc; opacity: 0.4; margin: 3rem 0;">
+
+<!-- ═══════════════════════════ Ablations & analysis ═══════════════════════════ -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Ablations and analysis</h2>
+
+    <div class="tabs is-toggle is-centered is-fullwidth mb-4">
+      <ul>
+        <li class="is-active" id="tab-ablation-imb-btn"><a onclick="showAblationTab('imb')">Imbalanced CIFAR-10</a></li>
+        <li id="tab-ablation-classil-btn"><a onclick="showAblationTab('classil')">Class-IL CIFAR-10</a></li>
+        <li id="tab-ablation-tsne-btn"><a onclick="showAblationTab('tsne')">LLaVA experts</a></li>
+      </ul>
+    </div>
+
+    <div id="tab-ablation-imb" class="ablation-tab-content">
+      <h4 class="title is-4">Component ablation on class-imbalanced CIFAR-10</h4>
+      <div class="has-text-centered"><img src="./static/images/imbalanced_ablation.png" alt="Ablation on class-imbalanced CIFAR-10" class="fig fig-wide"></div>
+      <p class="fig-caption has-text-centered">FOGO without the slow–fast fusion (w/o FS), and without fusion and short-term filtering
+        (w/o FS+ST). Rare-class forgetting grows with each removal. Ten seeds; shading is one standard deviation.</p>
+    </div>
+
+    <div id="tab-ablation-classil" class="ablation-tab-content" style="display: none;">
+      <h4 class="title is-4">Long-term protection on class-incremental CIFAR-10</h4>
+      <div class="has-text-centered"><img src="./static/images/main_ablation_class_IL.png" alt="Ablation of long-term protection on Class-IL CIFAR-10" class="fig" style="max-width: 900px;"></div>
+      <p class="fig-caption has-text-centered">Accuracy during training for different long-term protection strengths
+        \( \gamma_{lt} \in \{0, 0.5, 1\} \) (left) and numbers \( K \in \{7, 14, 21\} \) of centroids frozen per backbone codebook and task (right), with DER++
+        as the base method. Stronger protection and a larger long-term memory both improve retention, and the gap grows as more
+        tasks are learned. Five seeds.</p>
+    </div>
+
+    <div id="tab-ablation-tsne" class="ablation-tab-content" style="display: none;">
+      <h4 class="title is-4">Expert activations after the last VQA task</h4>
+      <div class="columns is-centered">
+        <div class="column is-6 has-text-centered">
+          <img src="./static/images/tsne_fogo.jpg" alt="t-SNE of expert activations with FOGO" class="fig">
+          <p class="fig-caption">FOGO</p>
+        </div>
+        <div class="column is-6 has-text-centered">
+          <img src="./static/images/tsne_adamw.jpg" alt="t-SNE of expert activations with AdamW" class="fig">
+          <p class="fig-caption">AdamW</p>
+        </div>
+      </div>
+      <p class="fig-caption has-text-centered">t-SNE of the four experts' activations, with the same number of points per expert. With AdamW,
+        expert 1 collapses into a small region; with FOGO the experts stay spread out and separated.</p>
+    </div>
+  </div>
+</section>
+
+<hr style="border: none; height: 1px; background-color: #ccc; opacity: 0.4; margin: 3rem 0;">
+
+<!-- ═══════════════════════════ Code ═══════════════════════════ -->
+<section class="section" id="code">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Code</h2>
+    <div class="content is-size-5" style="max-width: 900px; margin: 0 auto;">
+      <p class="has-text-centered">
+        Code for all experiments in the paper:
+        <a href="https://github.com/cruiseresearchgroup/FOGO">github.com/cruiseresearchgroup/FOGO</a>.
+      </p>
+      <pre class="has-text-left" style="border-radius: 8px;"><code>git clone https://github.com/cruiseresearchgroup/FOGO.git
+cd FOGO
+conda create -n fogo python=3.10 -y &amp;&amp; conda activate fogo
+pip install -r requirements.txt
+
+# Task-IL on CIFAR-100, GPM protocol
+cd continual_learning/task_il_cifar100
+bash scripts/run_fogo.sh     # FOGO, seeds 0-3
+bash scripts/run_gpm.sh      # GPM,  seeds 0-3</code></pre>
+      <p>
+        For incremental learning we suggest starting with Task-IL, which uses no replay or DER++, so differences come from the optimizer
+        alone. The scripts use the hyperparameters reported in the paper. For a new model or dataset, \( \gamma_{lt} \) and
+        \( \epsilon_{lt} \) are the first values to adjust.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ BibTeX ═══════════════════════════ -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@inproceedings{nguyen2026fogo,
+  title     = {{FOGO}: Forgetting-aware Orthogonalization Optimizer},
+  author    = {Nguyen, Toan and Liu, Yang and Le, Trung and De Melo, Celso and Salim, Flora D.},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer" style="padding: 1rem 0; background-color: #f5f5f5;">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered is-size-7">
+          <p style="margin-bottom: 0;">
+            This work was supported by the US Army International Technology Center Pacific (ITC-IPAC) under Contract No. FA520923C0020 and by the
+            ARC Training Centre for Whole Life Design of Carbon Neutral Infrastructure (IC230100015). Computation was provided by NCI Australia (NCRIS)
+            and the Katana cluster of UNSW Sydney.
+          </p>
+          <p style="margin-bottom: 0;">
+            Website adapted from <a href="https://github.com/nerfies/nerfies.github.io">nerfies.github.io</a>. Thanks to the original authors for the template.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function switchTab(prefix, ids, active) {
+    ids.forEach(function (id) {
+      document.getElementById(prefix + id + '-btn').classList.remove('is-active');
+      document.getElementById(prefix + id).style.display = 'none';
+    });
+    document.getElementById(prefix + active + '-btn').classList.add('is-active');
+    document.getElementById(prefix + active).style.display = 'block';
+    if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise(); }
+  }
+  function showTab(tab)         { switchTab('tab-', ['motivation', 'method', 'theory'], tab); }
+  function showDemoTab(tab)     { switchTab('tab-demo-', ['taskil', 'vqa'], tab); }
+  function showResultTab(tab)   { switchTab('tab-res-', ['imb', 'pacs', 'classil', 'taskil', 'vqa', 'gpt2'], tab); }
+  function showAblationTab(tab) { switchTab('tab-ablation-', ['imb', 'classil', 'tsne'], tab); }
+</script>
+
+</body>
+</html>
