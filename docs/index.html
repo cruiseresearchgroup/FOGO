@@ -84,8 +84,8 @@
     .pred-panel h4 { margin: 0 0 6px; font-size: 1.05rem; color: #333; }
     .pred-panel .ans { font-size: 1.25rem; font-weight: 700; margin: 6px 0; color: #222; }
     .pred-panel .verdict { font-weight: 700; }
-    .pred-panel.ok { border: 2px solid #2e7d32; color: #2e7d32; }
-    .pred-panel.bad { border: 2px solid #c62828; color: #c62828; }
+    .pred-panel.ok { border: 2px solid var(--fogo-blue); color: var(--fogo-blue); }
+    .pred-panel.base { border: 2px solid #9aa3ad; color: #555; }
     .skill-chip { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #eef2ff; color: var(--fogo-blue); font-weight: 600; font-size: 0.9rem; }
     .mini-note { font-size: 0.85rem; color: #777; }
     pre code { font-size: 0.85rem; }
@@ -328,7 +328,7 @@
             </div>
           </div>
         </div>
-        <p class="mini-note has-text-centered">Examples from Appendix H of the paper. Images from VQA v2 (COCO).</p>
+        <p class="mini-note has-text-centered">Qualitative examples from our continual VQA runs. Images from VQA v2 (COCO).</p>
       </div>
     </div>
   </div>
@@ -407,11 +407,11 @@
     }, 900);
   }
 
-  // Qualitative VQA examples (paper, Appendix H). LoRA-MoE trained continually with AdamW vs with FOGO.
+  // Qualitative VQA examples from the continual VQA runs. LoRA-MoE trained continually with AdamW vs with FOGO.
   const VQA = [
     {img: 'pizza',    skill: 'Fine-grained recognition', q: 'What is on the pizza?',               base: 'Greens',         fogo: 'Spinach'},
     {img: 'market',   skill: 'Scene context',            q: 'What is being sold at the market?',   base: 'Apples',         fogo: 'Fruit'},
-    {img: 'clocks',   skill: 'Counting',                 q: 'How many clocks in the tower?',       base: '1',              fogo: '2'},
+    {img: 'clocks',   skill: 'Counting',                 q: 'How many clocks in the tower?',       base: '2',              fogo: '1'},
     {img: 'horses',   skill: 'Commonsense reasoning',    q: 'Why are the horses foot white?',      base: 'They are white', fogo: 'Born that way'},
     {img: 'train',    skill: 'Location',                 q: 'Where is the train?',                 base: 'On tracks',      fogo: 'Station'},
     {img: 'baseball', skill: 'Causal reasoning',         q: 'Why is it dusty?',                    base: 'Dirt',           fogo: 'Baseball field'},
@@ -420,8 +420,8 @@
   function vqaPanel(id, name, ans, ok) {
     const e = document.getElementById(id);
     if (!vqaRevealed) { e.className = 'pred-panel'; e.innerHTML = '<h4>' + name + '</h4><p style="font-size:1.6rem;margin:0;">?</p>'; return; }
-    e.className = 'pred-panel ' + (ok ? 'ok' : 'bad');
-    e.innerHTML = '<h4>' + name + '</h4><p class="ans">' + ans + '</p><p class="verdict">' + (ok ? 'correct' : 'wrong') + '</p>';
+    e.className = 'pred-panel ' + (ok ? 'ok' : 'base');
+    e.innerHTML = '<h4>' + name + '</h4><p class="ans">' + ans + '</p>';
   }
   function vqaRender() {
     const s = VQA[vqaIdx];
@@ -776,7 +776,7 @@
       </table>
       </div>
       <p class="fig-caption has-text-centered">FOGO has the best average accuracy and reduces summed forgetting from 17.39 (Muon) and
-        18.12 (AdamW) to 7.14. The <a href="#demo">demo</a> shows six of its answers.</p>
+        18.12 (AdamW) to 7.14. The <a href="#demo">demo</a> shows a few of its answers.</p>
     </div>
 
     <!-- GPT-2 -->
