@@ -1,0 +1,213 @@
+------------------------------
+task: CIFAR100
+benchmark: class_incremental
+model: ALEXNET
+optimizer: gpm
+seed: 3
+disable_wandb: False
+lr: 0.01
+n_epochs: 200
+batch_size: 64
+clip_grad_norm: 0.0
+log_every: 2
+regen: {'coef': 0.0}
+snp: {'coef': 0.0}
+dash: {'alpha': 0.0, 'lambda': 0.0}
+full_reset: {'enable': False}
+parseval_reg: {'enable': False, 'coef': 0.0}
+fire: {'enable': False, 'iter_num': 10}
+cbp: {'enable': False, 'replacement_rate': 1e-05, 'maturity_threshold': 1000}
+redo: {'enable': False, 'period': 1, 'threshold': 0.0}
+snr: {'enable': False, 'tau_reset_freq': 1, 'tau_percentile': 0.0}
+upgd: {'lr': 0.001, 'beta_utility': 0.999, 'sigma': 0.001, 'weight_decay': 0.001}
+ogd: {'lr': 0.001, 'momentum': 0.0, 'weight_decay': 0.0, 'n_dirs_per_task': 10, 'max_dirs': 200, 'storage_dtype': 'float16', 'chunk': 8}
+gpm: {'lr': 0.01, 'momentum': 0.0, 'weight_decay': 0.0, 'threshold_base': 0.97, 'threshold_inc': 0.003, 'n_batches': 8, 'max_cols': 1024, 'project_head': False, 'freeze_norm_after_first_task': True, 'rank_plus_one': False}
+rp_ogd: {'proj_dim': 256, 'lambda_prox': 1.0, 'momentum': 0.95, 'ns_steps': 5, 'dirs_per_task_per_stage': 20, 'max_dirs_per_stage': 200, 'store_every': 10, 'rows_per_store': 2, 'seed': 1234}
+fogo_min: {'codebook_size': 96, 'proj_dim': 256, 'momentum': 0.95, 'beta_ema': 0.96, 'lambda_prox': 1.0, 'ns_steps': 5, 'seed': 1234}
+ewc: {'enable': False, 'lambda': 0.0, 'mode': 'online', 'n_samples': 512}
+er: {'enable': False, 'buffer_size': 200, 'replay_batch_size': 16, 'alpha': 0.25}
+der_plus_plus: {'enable': False, 'buffer_size': 500, 'replay_batch_size': 32, 'alpha': 0.1, 'beta': 0.5, 'temperature': 2.0}
+cope: {'codebook_size': 96, 'proj_dim': 256, 'stage_shared_proj_dim': 256, 'momentum': 0.97, 'momentum_fast': 0.2, 'ns_steps_slow': 1, 'ns_steps_fast': 2, 'beta_ema': 0.995, 'epsilon_st': 0.25, 'gamma_hi': 0.01, 'gamma_st_min': 0.1, 'gamma_st_max': 0.2, 'lambda_hi': 0.05, 'beta_r': 0.95, 'kappa': 0.15, 'tau_plus': 1.0, 'tau_minus': 1.0, 'lt_target_radius': 1.0, 'safe_gamma': True, 'epsilon_lt': 0.02, 'gamma_lt': 1.0, 'gamma_lt_pos': 0.5, 'K_frz': 200, 'frozen_budget_ratio': 0.95, 'frozen_dedup_cos': 0.95, 'n_tasks_total': 10, 'lambda_c': 0.05, 'top_r': 8, 'xi': 0.1, 'lambda_prox': 1.0, 'reset_threshold': 0.02, 'reset_every': 1000, 'update_scale': 0.2, 'log_every': 100, 'max_active_frozen': 4096, 'head_fc_codebook_size': 48, 'head_fc_proj_dim': 96, 'head_fc_stage_shared_proj_dim': 96, 'head_fc_K_frz': 20, 'head_codebook_size': 12, 'head_proj_dim': 16, 'head_stage_shared_proj_dim': 16, 'head_K_frz': 4, 'head_epsilon_st': 0.25, 'head_gamma_lt': 1.0, 'head_update_scale': 0.1, 'head_lr': 0.001, 'adam_lr': 0.001, 'cb_compress_strategy': 'old_sensitive', 'cb_usage_weight': 0.8, 'cb_uniqueness_weight': 0.8, 'cb_drift_weight': 1.0, 'cb_old_weight': 2.0, 'freeze_quota_multiplier': 1.1, 'lt_act_basis': True, 'lt_act_th_base': 0.97, 'lt_act_th_inc': 0.003, 'lt_act_max_rows': 1024, 'lt_act_decay': 0.999, 'lt_act_th_hard': 1.0, 'lt_gamma_soft': 0.0, 'lt_act_stats': False, 'cb_act_score': 0.0, 'cb_act_align': 0.0, 'cb_act_nu': False, 'gamma_omega': 1.0, 'lt_compact_proj': False, 'lt_compact_dim': 256, 'lt_hard_project': True, 'lt_rowspace_project': False, 'lt_age_power': 0.0, 'lt_two_stage': False, 'cb_energy_basis': False, 'cb_energy_th': 0.97, 'cb_energy_select': False, 'cb_min_residual': 0.2}
+task_il_train: True
+gpm_schedule: True
+pc_valid: 0.05
+lr_patience: 6
+lr_factor: 2.0
+lr_min: 1e-05
+freeze_norm: True
+no_aug: True
+GPU: False
+device: 1
+------------------------------
+Device: cuda:1  |  Tasks: 10  |  Params: 6,713,316
+
+────────────────────────────────────────────────────────────
+  CLASS_INCREMENTAL  |  CIFAR100 / ALEXNET  |  optimizer=gpm
+  device=cuda:1  |  tasks=10  |  epochs/task=200
+  params=6,713,316  (backbone=6,508,416  head=204,900)
+────────────────────────────────────────────────────────────
+
+
+  [gpm-sched] early stop at epoch 82 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 1/10 done  |  82.0s
+  per-task acc (own classes): T0=0.705
+  per-task acc (Task-IL)    : T0=0.705   |  Task-IL AP so far = 0.7050
+  acc_full=0.705  avg_acc=0.705
+────────────────────────────────────────────────────────────
+[GPM] task 0: eps_th=0.970  basis ranks: 488 total  (1.74 MB)
+       backbone.conv1         rank   10/48     (R had 20184 cols)
+       backbone.conv2         rank  128/576    (R had 14400 cols)
+       backbone.conv3         rank  183/512    (R had 2500 cols)
+       backbone.fc1           rank   74/1024   (R had 125 cols)
+       backbone.fc2           rank   93/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 94 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 2/10 done  |  102.5s
+  per-task acc (own classes): T0=0.479  T1=0.686
+  per-task acc (Task-IL)    : T0=0.699  T1=0.801   |  Task-IL AP so far = 0.7500
+  acc_full=0.586  avg_acc=0.583  avg=0.583  forget=0.114  BWT=-0.113
+────────────────────────────────────────────────────────────
+[GPM] task 1: eps_th=0.973  basis ranks: 755 total  (3.02 MB)
+       backbone.conv1         rank   10/48     (R had 20184 cols)
+       backbone.conv2         rank  160/576    (R had 14400 cols)
+       backbone.conv3         rank  251/512    (R had 2500 cols)
+       backbone.fc1           rank  147/1024   (R had 125 cols)
+       backbone.fc2           rank  187/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 103 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 3/10 done  |  121.9s
+  per-task acc (own classes): T0=0.426  T1=0.653  T2=0.362
+  per-task acc (Task-IL)    : T0=0.698  T1=0.793  T2=0.721   |  Task-IL AP so far = 0.7373
+  acc_full=0.478  avg_acc=0.480  avg=0.480  forget=0.105  BWT=-0.104
+────────────────────────────────────────────────────────────
+[GPM] task 2: eps_th=0.976  basis ranks: 996 total  (4.26 MB)
+       backbone.conv1         rank   11/48     (R had 20184 cols)
+       backbone.conv2         rank  190/576    (R had 14400 cols)
+       backbone.conv3         rank  293/512    (R had 2500 cols)
+       backbone.fc1           rank  219/1024   (R had 125 cols)
+       backbone.fc2           rank  283/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 83 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 4/10 done  |  107.6s
+  per-task acc (own classes): T0=0.386  T1=0.623  T2=0.332  T3=0.331
+  per-task acc (Task-IL)    : T0=0.706  T1=0.798  T2=0.713  T3=0.689   |  Task-IL AP so far = 0.7265
+  acc_full=0.402  avg_acc=0.418  avg=0.418  forget=0.105  BWT=-0.103
+────────────────────────────────────────────────────────────
+[GPM] task 3: eps_th=0.979  basis ranks: 1208 total  (5.43 MB)
+       backbone.conv1         rank   11/48     (R had 20184 cols)
+       backbone.conv2         rank  209/576    (R had 14400 cols)
+       backbone.conv3         rank  319/512    (R had 2500 cols)
+       backbone.fc1           rank  290/1024   (R had 125 cols)
+       backbone.fc2           rank  379/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 85 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 5/10 done  |  116.1s
+  per-task acc (own classes): T0=0.359  T1=0.595  T2=0.313  T3=0.315  T4=0.246
+  per-task acc (Task-IL)    : T0=0.692  T1=0.788  T2=0.711  T3=0.671  T4=0.677   |  Task-IL AP so far = 0.7078
+  acc_full=0.350  avg_acc=0.366  avg=0.366  forget=0.102  BWT=-0.100
+────────────────────────────────────────────────────────────
+[GPM] task 4: eps_th=0.982  basis ranks: 1416 total  (6.58 MB)
+       backbone.conv1         rank   13/48     (R had 20184 cols)
+       backbone.conv2         rank  231/576    (R had 14400 cols)
+       backbone.conv3         rank  338/512    (R had 2500 cols)
+       backbone.fc1           rank  360/1024   (R had 125 cols)
+       backbone.fc2           rank  474/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 103 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 6/10 done  |  148.9s
+  per-task acc (own classes): T0=0.332  T1=0.571  T2=0.289  T3=0.298  T4=0.235  T5=0.356
+  per-task acc (Task-IL)    : T0=0.699  T1=0.781  T2=0.700  T3=0.677  T4=0.683  T5=0.704   |  Task-IL AP so far = 0.7073
+  acc_full=0.332  avg_acc=0.347  avg=0.347  forget=0.104  BWT=-0.101
+────────────────────────────────────────────────────────────
+[GPM] task 5: eps_th=0.985  basis ranks: 1632 total  (7.77 MB)
+       backbone.conv1         rank   14/48     (R had 20184 cols)
+       backbone.conv2         rank  257/576    (R had 14400 cols)
+       backbone.conv3         rank  360/512    (R had 2500 cols)
+       backbone.fc1           rank  430/1024   (R had 125 cols)
+       backbone.fc2           rank  571/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 78 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 7/10 done  |  119.4s
+  per-task acc (own classes): T0=0.295  T1=0.561  T2=0.255  T3=0.277  T4=0.204  T5=0.335  T6=0.374
+  per-task acc (Task-IL)    : T0=0.704  T1=0.788  T2=0.703  T3=0.675  T4=0.687  T5=0.696  T6=0.727   |  Task-IL AP so far = 0.7114
+  acc_full=0.307  avg_acc=0.329  avg=0.329  forget=0.112  BWT=-0.108
+────────────────────────────────────────────────────────────
+[GPM] task 6: eps_th=0.988  basis ranks: 1870 total  (9.02 MB)
+       backbone.conv1         rank   14/48     (R had 20184 cols)
+       backbone.conv2         rank  293/576    (R had 14400 cols)
+       backbone.conv3         rank  391/512    (R had 2500 cols)
+       backbone.fc1           rank  502/1024   (R had 125 cols)
+       backbone.fc2           rank  670/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 98 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 8/10 done  |  159.2s
+  per-task acc (own classes): T0=0.277  T1=0.541  T2=0.246  T3=0.258  T4=0.187  T5=0.322  T6=0.359  T7=0.265
+  per-task acc (Task-IL)    : T0=0.706  T1=0.782  T2=0.701  T3=0.677  T4=0.687  T5=0.699  T6=0.725  T7=0.746   |  Task-IL AP so far = 0.7154
+  acc_full=0.291  avg_acc=0.307  avg=0.307  forget=0.113  BWT=-0.109
+────────────────────────────────────────────────────────────
+[GPM] task 7: eps_th=0.991  basis ranks: 2078 total  (10.21 MB)
+       backbone.conv1         rank   15/48     (R had 20184 cols)
+       backbone.conv2         rank  314/576    (R had 14400 cols)
+       backbone.conv3         rank  407/512    (R had 2500 cols)
+       backbone.fc1           rank  572/1024   (R had 125 cols)
+       backbone.fc2           rank  770/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 88 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 9/10 done  |  150.1s
+  per-task acc (own classes): T0=0.271  T1=0.533  T2=0.247  T3=0.254  T4=0.191  T5=0.313  T6=0.354  T7=0.265  T8=0.170
+  per-task acc (Task-IL)    : T0=0.711  T1=0.785  T2=0.702  T3=0.673  T4=0.696  T5=0.700  T6=0.729  T7=0.748  T8=0.662   |  Task-IL AP so far = 0.7118
+  acc_full=0.271  avg_acc=0.289  avg=0.289  forget=0.104  BWT=-0.100
+────────────────────────────────────────────────────────────
+[GPM] task 8: eps_th=0.994  basis ranks: 2356 total  (11.62 MB)
+       backbone.conv1         rank   17/48     (R had 20184 cols)
+       backbone.conv2         rank  369/576    (R had 14400 cols)
+       backbone.conv3         rank  439/512    (R had 2500 cols)
+       backbone.fc1           rank  653/1024   (R had 125 cols)
+       backbone.fc2           rank  878/2048   (R had 125 cols)
+
+  [gpm-sched] early stop at epoch 89 (lr_scale=9.77e-04)
+
+────────────────────────────────────────────────────────────
+  Task 10/10 done  |  161.9s
+  per-task acc (own classes): T0=0.268  T1=0.528  T2=0.250  T3=0.241  T4=0.181  T5=0.298  T6=0.354  T7=0.253  T8=0.170  T9=0.172
+  per-task acc (Task-IL)    : T0=0.700  T1=0.781  T2=0.711  T3=0.664  T4=0.694  T5=0.701  T6=0.725  T7=0.741  T8=0.660  T9=0.677   |  Task-IL AP so far = 0.7054
+  acc_full=0.257  avg_acc=0.271  avg=0.271  forget=0.099  BWT=-0.095
+────────────────────────────────────────────────────────────
+[GPM] task 9: eps_th=0.997  basis ranks: 2651 total  (13.12 MB)
+       backbone.conv1         rank   21/48     (R had 20184 cols)
+       backbone.conv2         rank  423/576    (R had 14400 cols)
+       backbone.conv3         rank  471/512    (R had 2500 cols)
+       backbone.fc1           rank  743/1024   (R had 125 cols)
+       backbone.fc2           rank  993/2048   (R had 125 cols)
+
+════════════════════════════════════════════════════════════
+  FINAL RESULTS  (CIFAR100 / ALEXNET / gpm)
+  avg_acc=0.271  forgetting=0.099  BWT=-0.095  intransigence=0.828
+    T0: best=0.708  final=0.268  forgetting=0.440
+    T1: best=0.686  final=0.528  forgetting=0.158
+    T2: best=0.362  final=0.250  forgetting=0.112
+    T3: best=0.337  final=0.241  forgetting=0.096
+    T4: best=0.247  final=0.181  forgetting=0.066
+    T5: best=0.363  final=0.298  forgetting=0.065
+    T6: best=0.385  final=0.354  forgetting=0.031
+    T7: best=0.273  final=0.253  forgetting=0.020
+    T8: best=0.175  final=0.170  forgetting=0.005
+════════════════════════════════════════════════════════════

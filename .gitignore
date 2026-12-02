@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# keep the Task-IL reference logs of the paper runs
+!continual_learning/task_il_cifar100/reference_logs/*.log

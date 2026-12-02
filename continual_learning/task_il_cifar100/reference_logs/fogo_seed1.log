@@ -1,0 +1,508 @@
+[config] cope.lt_act_basis = False  (--cope override)
+[config] cope.lt_grad_cov = True  (--cope override)
+[config] cope.lt_act_decay = 0.9  (--cope override)
+[config] cope.update_scale = 0.02  (--cope override)
+[config] cope.frozen_budget_ratio = 0.5  (--cope override)
+------------------------------
+task: CIFAR100
+benchmark: class_incremental
+model: ALEXNET
+optimizer: cope
+seed: 1
+disable_wandb: False
+lr: 0.001
+n_epochs: 200
+batch_size: 64
+clip_grad_norm: 0.0
+log_every: 2
+regen: {'coef': 0.0}
+snp: {'coef': 0.0}
+dash: {'alpha': 0.0, 'lambda': 0.0}
+full_reset: {'enable': False}
+parseval_reg: {'enable': False, 'coef': 0.0}
+fire: {'enable': False, 'iter_num': 10}
+cbp: {'enable': False, 'replacement_rate': 1e-05, 'maturity_threshold': 1000}
+redo: {'enable': False, 'period': 1, 'threshold': 0.0}
+snr: {'enable': False, 'tau_reset_freq': 1, 'tau_percentile': 0.0}
+upgd: {'lr': 0.001, 'beta_utility': 0.999, 'sigma': 0.001, 'weight_decay': 0.001}
+ogd: {'lr': 0.001, 'momentum': 0.0, 'weight_decay': 0.0, 'n_dirs_per_task': 10, 'max_dirs': 200, 'storage_dtype': 'float16', 'chunk': 8}
+gpm: {'lr': 0.01, 'momentum': 0.0, 'weight_decay': 0.0, 'threshold_base': 0.97, 'threshold_inc': 0.003, 'n_batches': 8, 'max_cols': 1024, 'project_head': False, 'freeze_norm_after_first_task': True, 'rank_plus_one': False}
+rp_ogd: {'proj_dim': 256, 'lambda_prox': 1.0, 'momentum': 0.95, 'ns_steps': 5, 'dirs_per_task_per_stage': 20, 'max_dirs_per_stage': 200, 'store_every': 10, 'rows_per_store': 2, 'seed': 1234}
+fogo_min: {'codebook_size': 96, 'proj_dim': 256, 'momentum': 0.95, 'beta_ema': 0.96, 'lambda_prox': 1.0, 'ns_steps': 5, 'seed': 1234}
+ewc: {'enable': False, 'lambda': 0.0, 'mode': 'online', 'n_samples': 512}
+er: {'enable': False, 'buffer_size': 200, 'replay_batch_size': 16, 'alpha': 0.25}
+der_plus_plus: {'enable': False, 'buffer_size': 500, 'replay_batch_size': 32, 'alpha': 0.1, 'beta': 0.5, 'temperature': 2.0}
+cope: {'codebook_size': 96, 'proj_dim': 256, 'stage_shared_proj_dim': 256, 'momentum': 0.97, 'momentum_fast': 0.2, 'ns_steps_slow': 1, 'ns_steps_fast': 2, 'beta_ema': 0.995, 'epsilon_st': 0.25, 'gamma_hi': 0.01, 'gamma_st_min': 0.1, 'gamma_st_max': 0.2, 'lambda_hi': 0.05, 'beta_r': 0.95, 'kappa': 0.15, 'tau_plus': 1.0, 'tau_minus': 1.0, 'lt_target_radius': 1.0, 'safe_gamma': True, 'epsilon_lt': 0.02, 'gamma_lt': 1.0, 'gamma_lt_pos': 0.5, 'K_frz': 200, 'frozen_budget_ratio': 0.5, 'frozen_dedup_cos': 0.95, 'n_tasks_total': 10, 'lambda_c': 0.05, 'top_r': 8, 'xi': 0.1, 'lambda_prox': 5.0, 'reset_threshold': 0.02, 'reset_every': 1000, 'update_scale': 0.02, 'log_every': 100, 'max_active_frozen': 4096, 'head_fc_codebook_size': 48, 'head_fc_proj_dim': 96, 'head_fc_stage_shared_proj_dim': 96, 'head_fc_K_frz': 20, 'head_codebook_size': 12, 'head_proj_dim': 16, 'head_stage_shared_proj_dim': 16, 'head_K_frz': 4, 'head_epsilon_st': 0.25, 'head_gamma_lt': 1.0, 'head_update_scale': 0.01, 'head_lr': 0.001, 'adam_lr': 0.001, 'cb_compress_strategy': 'old_sensitive', 'cb_usage_weight': 0.8, 'cb_uniqueness_weight': 0.8, 'cb_drift_weight': 1.0, 'cb_old_weight': 2.0, 'freeze_quota_multiplier': 1.1, 'lt_act_basis': False, 'lt_act_th_base': 0.97, 'lt_act_th_inc': 0.003, 'lt_act_max_rows': 1024, 'lt_act_decay': 0.9, 'lt_act_th_hard': 1.0, 'lt_gamma_soft': 0.0, 'lt_act_stats': False, 'cb_act_score': 0.0, 'cb_act_align': 0.0, 'cb_act_nu': False, 'gamma_omega': 1.0, 'lt_compact_proj': False, 'lt_compact_dim': 256, 'lt_legacy_cb': False, 'lt_grad_cov': True, 'lt_hard_project': True, 'lt_rowspace_project': False, 'lt_age_power': 0.0, 'lt_two_stage': False, 'cb_energy_basis': False, 'cb_energy_th': 0.97, 'cb_energy_select': False, 'cb_min_residual': 0.2}
+task_il_train: True
+gpm_schedule: True
+pc_valid: 0.05
+lr_patience: 6
+lr_factor: 2.0
+lr_min: 1e-05
+freeze_norm: True
+no_aug: True
+GPU: False
+device: 1
+------------------------------
+Device: cuda:1  |  Tasks: 10  |  Params: 6,713,316
+
+────────────────────────────────────────────────────────────
+  CLASS_INCREMENTAL  |  CIFAR100 / ALEXNET  |  optimizer=cope
+  device=cuda:1  |  tasks=10  |  epochs/task=200
+  params=6,713,316  (backbone=6,508,416  head=204,900)
+────────────────────────────────────────────────────────────
+
+
+[COPE] task=0 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(0)  stage_codebooks=0  shape_projections=0  frozen_total=0
+[COPE] set_task(0)  stage_codebooks=0  shape_projections=0  frozen_total=0
+  [gpm-sched] early stop at epoch 94 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 1/10 done  |  274.1s
+  per-task acc (own classes): T0=0.788
+  per-task acc (Task-IL)    : T0=0.788   |  Task-IL AP so far = 0.7880
+  acc_full=0.788  avg_acc=0.788
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  5 dirs (hard   5 / soft   0)  bank=   5/48  soft=   0  energy=0.8765  th=0.9700
+[ACT] backbone.conv2     d= 576  + 60 dirs (hard  60 / soft   0)  bank=  60/576  soft=   0  energy=0.9017  th=0.9700
+[ACT] backbone.conv3     d= 512  + 53 dirs (hard  53 / soft   0)  bank=  53/512  soft=   0  energy=0.7666  th=0.9700
+[ACT] backbone.fc1       d=1024  +106 dirs (hard 106 / soft   0)  bank= 106/1024  soft=   0  energy=0.7046  th=0.9700
+[ACT] backbone.fc2       d=2048  +214 dirs (hard 214 / soft   0)  bank= 214/2048  soft=   0  energy=0.7481  th=0.9700
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.980  resets=    0  bank_sets=1
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.847  resets=    9  bank_sets=1
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.972  resets=    1  bank_sets=1
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.979  resets=   13  bank_sets=1
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.364  resets=   44  bank_sets=1
+[COPE] task 0 complete. by_stage={'backbone.conv1': 5, 'backbone.conv2': 60, 'backbone.conv3': 53, 'backbone.fc1': 106, 'backbone.fc2': 214}  total_frozen=438  (LT 2.44 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.690  resets=    0  bank_sets=0
+[COPE] task 0 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=1 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(1)  stage_codebooks=5  shape_projections=5  frozen_total=438
+[COPE] set_task(1)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 66 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 2/10 done  |  195.2s
+  per-task acc (own classes): T0=0.647  T1=0.560
+  per-task acc (Task-IL)    : T0=0.719  T1=0.752   |  Task-IL AP so far = 0.7355
+  acc_full=0.609  avg_acc=0.604  avg=0.604  forget=0.075  BWT=-0.071
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  5 dirs (hard   5 / soft   0)  bank=  10/48  soft=   0  energy=0.9384  th=0.9730
+[ACT] backbone.conv2     d= 576  + 60 dirs (hard  60 / soft   0)  bank= 120/576  soft=   0  energy=0.9383  th=0.9730
+[ACT] backbone.conv3     d= 512  + 53 dirs (hard  53 / soft   0)  bank= 106/512  soft=   0  energy=0.8193  th=0.9730
+[ACT] backbone.fc1       d=1024  +106 dirs (hard 106 / soft   0)  bank= 212/1024  soft=   0  energy=0.7374  th=0.9730
+[ACT] backbone.fc2       d=2048  +214 dirs (hard 214 / soft   0)  bank= 428/2048  soft=   0  energy=0.7506  th=0.9730
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.989  resets=    0  bank_sets=2
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.875  resets=    9  bank_sets=2
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.972  resets=    1  bank_sets=2
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.981  resets=   13  bank_sets=2
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.433  resets=   64  bank_sets=2
+[COPE] task 1 complete. by_stage={'backbone.conv1': 5, 'backbone.conv2': 60, 'backbone.conv3': 53, 'backbone.fc1': 106, 'backbone.fc2': 214}  total_frozen=876  (LT 4.87 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.700  resets=    0  bank_sets=0
+[COPE] task 1 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=2 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(2)  stage_codebooks=5  shape_projections=5  frozen_total=876
+[COPE] set_task(2)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 82 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 3/10 done  |  247.3s
+  per-task acc (own classes): T0=0.452  T1=0.376  T2=0.646
+  per-task acc (Task-IL)    : T0=0.696  T1=0.716  T2=0.740   |  Task-IL AP so far = 0.7173
+  acc_full=0.478  avg_acc=0.491  avg=0.491  forget=0.183  BWT=-0.173
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  4 dirs (hard   4 / soft   0)  bank=  14/48  soft=   0  energy=0.9780  th=0.9760
+[ACT] backbone.conv2     d= 576  + 60 dirs (hard  60 / soft   0)  bank= 180/576  soft=   0  energy=0.9563  th=0.9760
+[ACT] backbone.conv3     d= 512  + 53 dirs (hard  53 / soft   0)  bank= 159/512  soft=   0  energy=0.8465  th=0.9760
+[ACT] backbone.fc1       d=1024  +106 dirs (hard 106 / soft   0)  bank= 318/1024  soft=   0  energy=0.7782  th=0.9760
+[ACT] backbone.fc2       d=2048  +214 dirs (hard 214 / soft   0)  bank= 642/2048  soft=   0  energy=0.7897  th=0.9760
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.978  resets=    0  bank_sets=3
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.880  resets=    9  bank_sets=3
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.975  resets=    1  bank_sets=3
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.972  resets=   13  bank_sets=3
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.348  resets=   76  bank_sets=3
+[COPE] task 2 complete. by_stage={'backbone.conv1': 4, 'backbone.conv2': 60, 'backbone.conv3': 53, 'backbone.fc1': 106, 'backbone.fc2': 214}  total_frozen=1313  (LT 7.30 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.699  resets=    0  bank_sets=0
+[COPE] task 2 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=3 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(3)  stage_codebooks=5  shape_projections=5  frozen_total=1313
+[COPE] set_task(3)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 72 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 4/10 done  |  223.0s
+  per-task acc (own classes): T0=0.310  T1=0.178  T2=0.430  T3=0.759
+  per-task acc (Task-IL)    : T0=0.673  T1=0.684  T2=0.670  T3=0.842   |  Task-IL AP so far = 0.7173
+  acc_full=0.408  avg_acc=0.419  avg=0.419  forget=0.276  BWT=-0.269
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  1 dirs (hard   1 / soft   0)  bank=  15/48  soft=   0  energy=0.9830  th=0.9790
+[ACT] backbone.conv2     d= 576  + 60 dirs (hard  60 / soft   0)  bank= 240/576  soft=   0  energy=0.9761  th=0.9790
+[ACT] backbone.conv3     d= 512  + 53 dirs (hard  53 / soft   0)  bank= 212/512  soft=   0  energy=0.8914  th=0.9790
+[ACT] backbone.fc1       d=1024  +106 dirs (hard 106 / soft   0)  bank= 424/1024  soft=   0  energy=0.8324  th=0.9790
+[ACT] backbone.fc2       d=2048  +214 dirs (hard 214 / soft   0)  bank= 856/2048  soft=   0  energy=0.8416  th=0.9790
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.987  resets=    0  bank_sets=4
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.863  resets=    9  bank_sets=4
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.946  resets=    1  bank_sets=4
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.983  resets=   13  bank_sets=4
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.347  resets=  104  bank_sets=4
+[COPE] task 3 complete. by_stage={'backbone.conv1': 1, 'backbone.conv2': 60, 'backbone.conv3': 53, 'backbone.fc1': 106, 'backbone.fc2': 214}  total_frozen=1747  (LT 9.74 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.706  resets=    0  bank_sets=0
+[COPE] task 3 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=4 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(4)  stage_codebooks=5  shape_projections=5  frozen_total=1747
+[COPE] set_task(4)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 63 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 5/10 done  |  195.8s
+  per-task acc (own classes): T0=0.263  T1=0.143  T2=0.392  T3=0.699  T4=0.449
+  per-task acc (Task-IL)    : T0=0.665  T1=0.669  T2=0.691  T3=0.806  T4=0.733   |  Task-IL AP so far = 0.7128
+  acc_full=0.369  avg_acc=0.389  avg=0.389  forget=0.264  BWT=-0.251
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  3 dirs (hard   3 / soft   0)  bank=  18/48  soft=   0  energy=0.9842  th=0.9820
+[ACT] backbone.conv2     d= 576  + 48 dirs (hard  48 / soft   0)  bank= 288/576  soft=   0  energy=0.9769  th=0.9820
+[ACT] backbone.conv3     d= 512  + 44 dirs (hard  44 / soft   0)  bank= 256/512  soft=   0  energy=0.8984  th=0.9820
+[ACT] backbone.fc1       d=1024  + 88 dirs (hard  88 / soft   0)  bank= 512/1024  soft=   0  energy=0.8318  th=0.9820
+[ACT] backbone.fc2       d=2048  +168 dirs (hard 168 / soft   0)  bank=1024/2048  soft=   0  energy=0.8180  th=0.9820
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.982  resets=    0  bank_sets=5
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.860  resets=    9  bank_sets=5
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.971  resets=    1  bank_sets=5
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.983  resets=   13  bank_sets=5
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.364  resets=  127  bank_sets=5
+[COPE] task 4 complete. by_stage={'backbone.conv1': 3, 'backbone.conv2': 48, 'backbone.conv3': 44, 'backbone.fc1': 88, 'backbone.fc2': 168}  total_frozen=2098  (LT 11.68 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.677  resets=    0  bank_sets=0
+[COPE] task 4 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=5 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(5)  stage_codebooks=5  shape_projections=5  frozen_total=2098
+[COPE] set_task(5)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 78 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 6/10 done  |  252.0s
+  per-task acc (own classes): T0=0.179  T1=0.111  T2=0.365  T3=0.624  T4=0.361  T5=0.531
+  per-task acc (Task-IL)    : T0=0.656  T1=0.646  T2=0.682  T3=0.787  T4=0.704  T5=0.755   |  Task-IL AP so far = 0.7050
+  acc_full=0.348  avg_acc=0.362  avg=0.362  forget=0.272  BWT=-0.260
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  0 dirs (hard   0 / soft   0)  bank=  18/48  soft=   0  energy=0.9863  th=0.9850
+[ACT] backbone.conv2     d= 576  +  0 dirs (hard   0 / soft   0)  bank= 288/576  soft=   0  energy=0.0000  th=0.9850
+[ACT] backbone.conv3     d= 512  +  0 dirs (hard   0 / soft   0)  bank= 256/512  soft=   0  energy=0.0000  th=0.9850
+[ACT] backbone.fc1       d=1024  +  0 dirs (hard   0 / soft   0)  bank= 512/1024  soft=   0  energy=0.0000  th=0.9850
+[ACT] backbone.fc2       d=2048  +  0 dirs (hard   0 / soft   0)  bank=1024/2048  soft=   0  energy=0.0000  th=0.9850
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.991  resets=    0  bank_sets=5
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.899  resets=    9  bank_sets=5
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.976  resets=    1  bank_sets=5
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.988  resets=   13  bank_sets=5
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.339  resets=  149  bank_sets=5
+[COPE] task 5 complete. by_stage={'backbone.conv1': 0, 'backbone.conv2': 0, 'backbone.conv3': 0, 'backbone.fc1': 0, 'backbone.fc2': 0}  total_frozen=2098  (LT 11.68 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.687  resets=    0  bank_sets=0
+[COPE] task 5 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=6 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(6)  stage_codebooks=5  shape_projections=5  frozen_total=2098
+[COPE] set_task(6)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 91 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 7/10 done  |  305.2s
+  per-task acc (own classes): T0=0.036  T1=0.034  T2=0.142  T3=0.186  T4=0.131  T5=0.243  T6=0.856
+  per-task acc (Task-IL)    : T0=0.639  T1=0.650  T2=0.646  T3=0.766  T4=0.679  T5=0.702  T6=0.875   |  Task-IL AP so far = 0.7081
+  acc_full=0.225  avg_acc=0.233  avg=0.233  forget=0.433  BWT=-0.423
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  4 dirs (hard   4 / soft   0)  bank=  22/48  soft=   0  energy=0.9901  th=0.9880
+[ACT] backbone.conv2     d= 576  +  0 dirs (hard   0 / soft   0)  bank= 288/576  soft=   0  energy=0.0000  th=0.9880
+[ACT] backbone.conv3     d= 512  +  0 dirs (hard   0 / soft   0)  bank= 256/512  soft=   0  energy=0.0000  th=0.9880
+[ACT] backbone.fc1       d=1024  +  0 dirs (hard   0 / soft   0)  bank= 512/1024  soft=   0  energy=0.0000  th=0.9880
+[ACT] backbone.fc2       d=2048  +  0 dirs (hard   0 / soft   0)  bank=1024/2048  soft=   0  energy=0.0000  th=0.9880
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.992  resets=    0  bank_sets=6
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.864  resets=    9  bank_sets=5
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.968  resets=    1  bank_sets=5
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.940  resets=   13  bank_sets=5
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.303  resets=  180  bank_sets=5
+[COPE] task 6 complete. by_stage={'backbone.conv1': 4, 'backbone.conv2': 0, 'backbone.conv3': 0, 'backbone.fc1': 0, 'backbone.fc2': 0}  total_frozen=2102  (LT 11.68 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.671  resets=    0  bank_sets=0
+[COPE] task 6 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=7 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(7)  stage_codebooks=5  shape_projections=5  frozen_total=2102
+[COPE] set_task(7)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 63 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 8/10 done  |  211.9s
+  per-task acc (own classes): T0=0.025  T1=0.028  T2=0.110  T3=0.182  T4=0.086  T5=0.169  T6=0.784  T7=0.471
+  per-task acc (Task-IL)    : T0=0.621  T1=0.654  T2=0.641  T3=0.766  T4=0.673  T5=0.689  T6=0.858  T7=0.826   |  Task-IL AP so far = 0.7160
+  acc_full=0.221  avg_acc=0.232  avg=0.232  forget=0.412  BWT=-0.401
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  2 dirs (hard   2 / soft   0)  bank=  24/48  soft=   0  energy=0.9933  th=0.9910
+[ACT] backbone.conv2     d= 576  +  0 dirs (hard   0 / soft   0)  bank= 288/576  soft=   0  energy=0.0000  th=0.9910
+[ACT] backbone.conv3     d= 512  +  0 dirs (hard   0 / soft   0)  bank= 256/512  soft=   0  energy=0.0000  th=0.9910
+[ACT] backbone.fc1       d=1024  +  0 dirs (hard   0 / soft   0)  bank= 512/1024  soft=   0  energy=0.0000  th=0.9910
+[ACT] backbone.fc2       d=2048  +  0 dirs (hard   0 / soft   0)  bank=1024/2048  soft=   0  energy=0.0000  th=0.9910
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.989  resets=    0  bank_sets=7
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.879  resets=    9  bank_sets=5
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.962  resets=    1  bank_sets=5
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.953  resets=   13  bank_sets=5
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.313  resets=  195  bank_sets=5
+[COPE] task 7 complete. by_stage={'backbone.conv1': 2, 'backbone.conv2': 0, 'backbone.conv3': 0, 'backbone.fc1': 0, 'backbone.fc2': 0}  total_frozen=2104  (LT 11.68 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.692  resets=    0  bank_sets=0
+[COPE] task 7 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=8 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(8)  stage_codebooks=5  shape_projections=5  frozen_total=2104
+[COPE] set_task(8)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 79 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 9/10 done  |  277.7s
+  per-task acc (own classes): T0=0.014  T1=0.017  T2=0.082  T3=0.119  T4=0.055  T5=0.098  T6=0.693  T7=0.363  T8=0.622
+  per-task acc (Task-IL)    : T0=0.648  T1=0.632  T2=0.638  T3=0.756  T4=0.653  T5=0.679  T6=0.825  T7=0.778  T8=0.798   |  Task-IL AP so far = 0.7119
+  acc_full=0.221  avg_acc=0.229  avg=0.229  forget=0.413  BWT=-0.402
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  0 dirs (hard   0 / soft   0)  bank=  24/48  soft=   0  energy=0.0000  th=0.9940
+[ACT] backbone.conv2     d= 576  +  0 dirs (hard   0 / soft   0)  bank= 288/576  soft=   0  energy=0.0000  th=0.9940
+[ACT] backbone.conv3     d= 512  +  0 dirs (hard   0 / soft   0)  bank= 256/512  soft=   0  energy=0.0000  th=0.9940
+[ACT] backbone.fc1       d=1024  +  0 dirs (hard   0 / soft   0)  bank= 512/1024  soft=   0  energy=0.0000  th=0.9940
+[ACT] backbone.fc2       d=2048  +  0 dirs (hard   0 / soft   0)  bank=1024/2048  soft=   0  energy=0.0000  th=0.9940
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.984  resets=    0  bank_sets=7
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.881  resets=    9  bank_sets=5
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.973  resets=    1  bank_sets=5
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.975  resets=   13  bank_sets=5
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.325  resets=  217  bank_sets=5
+[COPE] task 8 complete. by_stage={'backbone.conv1': 0, 'backbone.conv2': 0, 'backbone.conv3': 0, 'backbone.fc1': 0, 'backbone.fc2': 0}  total_frozen=2104  (LT 11.68 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.682  resets=    0  bank_sets=0
+[COPE] task 8 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+[COPE] task=9 epsilon_lt=0.02 gamma_lt=1.0 gamma_lt_pos=0.5
+
+────────────────────────────────────────────────────────────────────────
+[COPE: backbone=COPE | head_fc=COPE | classifier=COPE(tiny) | aux=Adam]
+  COPE-backbone  :    5 tensors |    6,499,328 params | 96.81%  lr=1.0e-03
+  COPE-head      :    1 tensors |      204,800 params | 3.05%  lr=1.0e-03
+  Adam-aux       :   11 tensors |        9,188 params | 0.14%  lr=1.0e-03
+  Total          :   17 tensors |    6,713,316 params
+────────────────────────────────────────────────────────────────────────
+[Codebook Plan — 3 groups]
+  Backbone stages      : 5 -> ['backbone.conv1', 'backbone.conv2', 'backbone.conv3', 'backbone.fc1', 'backbone.fc2']
+  Backbone quotas      : {'backbone.conv1': 5, 'backbone.conv2': 55, 'backbone.conv3': 49, 'backbone.fc1': 97, 'backbone.fc2': 195}
+  Backbone C per stage : {'backbone.conv1': 12, 'backbone.conv2': 48, 'backbone.conv3': 48, 'backbone.fc1': 128, 'backbone.fc2': 128}
+  Backbone frozen/task : 401
+  Head FC              : C=48  d=96  K_frz=20
+  Classifier           : C=12  d=16  K_frz=4
+  Total frozen/task    : 425
+  LT mode              : GRADIENT covariance subspace (energy criterion, th=0.97+0.003*t), exact hard projection
+────────────────────────────────────────────────────────────────────────
+
+[COPE] set_task(9)  stage_codebooks=5  shape_projections=5  frozen_total=2104
+[COPE] set_task(9)  stage_codebooks=1  shape_projections=1  frozen_total=0
+  [gpm-sched] early stop at epoch 72 (lr_scale=7.81e-03)
+
+────────────────────────────────────────────────────────────
+  Task 10/10 done  |  241.7s
+  per-task acc (own classes): T0=0.008  T1=0.011  T2=0.042  T3=0.111  T4=0.029  T5=0.070  T6=0.606  T7=0.285  T8=0.454  T9=0.581
+  per-task acc (Task-IL)    : T0=0.651  T1=0.629  T2=0.661  T3=0.719  T4=0.645  T5=0.644  T6=0.816  T7=0.761  T8=0.751  T9=0.785   |  Task-IL AP so far = 0.7062
+  acc_full=0.208  avg_acc=0.220  avg=0.220  forget=0.416  BWT=-0.407
+────────────────────────────────────────────────────────────
+[ACT] backbone.conv1     d=  48  +  0 dirs (hard   0 / soft   0)  bank=  24/48  soft=   0  energy=0.0000  th=0.9970
+[ACT] backbone.conv2     d= 576  +  0 dirs (hard   0 / soft   0)  bank= 288/576  soft=   0  energy=0.0000  th=0.9970
+[ACT] backbone.conv3     d= 512  +  0 dirs (hard   0 / soft   0)  bank= 256/512  soft=   0  energy=0.0000  th=0.9970
+[ACT] backbone.fc1       d=1024  +  0 dirs (hard   0 / soft   0)  bank= 512/1024  soft=   0  energy=0.0000  th=0.9970
+[ACT] backbone.fc2       d=2048  +  0 dirs (hard   0 / soft   0)  bank=1024/2048  soft=   0  energy=0.0000  th=0.9970
+[CB] backbone.conv1     C=  12 alive=  12 (100.0%)  u_ema=0.982  resets=    0  bank_sets=7
+[CB] backbone.conv2     C=  48 alive=  48 (100.0%)  u_ema=0.882  resets=    9  bank_sets=5
+[CB] backbone.conv3     C=  48 alive=  48 (100.0%)  u_ema=0.976  resets=    1  bank_sets=5
+[CB] backbone.fc1       C= 128 alive= 128 (100.0%)  u_ema=0.985  resets=   13  bank_sets=5
+[CB] backbone.fc2       C= 128 alive= 128 (100.0%)  u_ema=0.294  resets=  239  bank_sets=5
+[COPE] task 9 complete. by_stage={'backbone.conv1': 0, 'backbone.conv2': 0, 'backbone.conv3': 0, 'backbone.fc1': 0, 'backbone.fc2': 0}  total_frozen=2104  (LT 11.68 MB + CB 1.78 MB)
+[CB] head.classifier    C=  12 alive=  12 (100.0%)  u_ema=0.697  resets=    0  bank_sets=0
+[COPE] task 9 complete. by_stage={'head.classifier': 0}  total_frozen=0  (LT 0.00 MB + CB 0.00 MB)
+
+════════════════════════════════════════════════════════════
+  FINAL RESULTS  (CIFAR100 / ALEXNET / cope)
+  avg_acc=0.220  forgetting=0.416  BWT=-0.407  intransigence=0.419
+    T0: best=0.791  final=0.008  forgetting=0.783
+    T1: best=0.567  final=0.011  forgetting=0.556
+    T2: best=0.665  final=0.042  forgetting=0.623
+    T3: best=0.760  final=0.111  forgetting=0.649
+    T4: best=0.485  final=0.029  forgetting=0.456
+    T5: best=0.533  final=0.070  forgetting=0.463
+    T6: best=0.859  final=0.606  forgetting=0.253
+    T7: best=0.491  final=0.285  forgetting=0.206
+    T8: best=0.630  final=0.454  forgetting=0.176
+════════════════════════════════════════════════════════════
