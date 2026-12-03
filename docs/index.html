@@ -115,6 +115,7 @@
       <a class="navbar-item" href="./">
         <span class="icon"><i class="fas fa-home"></i></span>
       </a>
+      <a class="navbar-item" href="#video">Video</a>
       <a class="navbar-item" href="#demo">Demo</a>
       <a class="navbar-item" href="#results">Results</a>
       <a class="navbar-item" href="#code">Code</a>
@@ -183,6 +184,11 @@
                 </a>
               </span>
               <span class="link-block">
+                <a href="#video" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-video"></i></span><span>Video</span>
+                </a>
+              </span>
+              <span class="link-block">
                 <a href="#demo" class="button is-normal is-rounded is-dark">
                   <span class="icon"><i class="fas fa-play"></i></span><span>Demo</span>
                 </a>
@@ -247,6 +253,25 @@
       <div class="column is-3-desktop is-6-tablet"><div class="stat-tile"><div class="num grad-text">0.55 MB</div><div class="lbl">memory without replay on PACS, ahead of Adam with a 57.4 MB buffer</div></div></div>
       <div class="column is-3-desktop is-6-tablet"><div class="stat-tile"><div class="num grad-text">≈ 6 pts</div><div class="lbl">less rare-class forgetting on imbalanced CIFAR-10</div></div></div>
     </div>
+  </div>
+</section>
+
+<hr style="border: none; height: 1px; background-color: #ccc; opacity: 0.4; margin: 3rem 0;">
+
+<!-- ═══════════════════════════ Video ═══════════════════════════ -->
+<section class="section" id="video">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Video</h2>
+    <div style="border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 2px 14px rgba(0,0,0,0.12);">
+      <video controls playsinline preload="metadata" poster="./static/videos/fogo_demo_poster.jpg" style="width: 100%; display: block;">
+        <source src="./static/videos/fogo_demo.mp4" type="video/mp4">
+        Your browser does not support the video tag. <a href="./static/videos/fogo_demo.mp4">Download the video</a>.
+      </video>
+    </div>
+    <p class="fig-caption has-text-centered">
+      A two-minute walkthrough (no sound): short-term forgetting in standard training, its link to long-term forgetting,
+      how FOGO corrects updates with a directional memory, and the main results.
+    </p>
   </div>
 </section>
 
